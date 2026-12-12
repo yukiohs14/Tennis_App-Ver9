@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gem_Ver.3_テニス組合せ進行_26.11.29</title>
+<style>
+  :root {
+    --bg-app: #eef2f6;
+    --bg-card: #ffffff;
+    --bg-sub: #f8fafc;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --text-female: #dc2626;
+    --border-light: #cbd5e1;
+    --accent: #0284c7;
+    --accent-dark: #0369a1;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --ok: #15803d;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg-app);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 18px;
+  }
+
+  .app-title-bar {
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 76px 7px 10px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #1e293b;
+    padding: 6px 8px 6px 8px;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    background: #334155;
+    color: #e2e8f0;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 4px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+  }
+
+  .tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  .page {
+    display: none;
+    padding: 10px 8px 0 8px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page.active {
+    display: flex;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 9px 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    gap: 6px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .timer-display {
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+
+  .timer-display.warn-10 { color: #b45309; }
+  .timer-display.warn-15 { color: #c2410c; }
+  .timer-display.over { color: #dc2626; }
+
+  .timer-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .timer-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    border: 1px solid #94a3b8;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-sm {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent-dark);
+    color: #ffffff;
+  }
+
+  .btn-start {
+    background: #15803d;
+    border-color: #166534;
+    color: #ffffff;
+    padding: 11px 12px;
+    font-size: 15px;
+    width: 100%;
+  }
+
+  .btn-alarm-on {
+    background: #fef9c3;
+    border-color: #ca8a04;
+    color: #854d0e;
+  }
+
+  .btn-alarm-off {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #64748b;
+  }
+
+  .match-status-note {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .court-box {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-sub);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 6px;
+  }
+
+  .pair-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .vs-badge {
+    font-size: 13px;
+    font-weight: 900;
+    color: #475569;
+    padding: 0 2px;
+  }
+
+  .player-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 6px;
+    gap: 4px;
+    min-height: 36px;
+  }
+
+  .player-line {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .female-name {
+    color: var(--text-female);
+  }
+
+  .btn-ret {
+    background: #fff1f2;
+    border: 1px solid #fda4af;
+    color: #be123c;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mini-action-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .btn-rest {
+    background: #fefce8;
+    border: 1px solid #eab308;
+    color: #854d0e;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .btn-end {
+    background: #fef2f2;
+    border: 1px solid #ef4444;
+    color: #b91c1c;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .lottery-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+    margin-bottom: 9px;
+  }
+
+  .btn-lottery {
+    padding: 11px 6px;
+    font-size: 13px;
+    background: #f0f9ff;
+    border: 1.5px solid #0284c7;
+    color: #0369a1;
+  }
+
+  .lottery-notice {
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    padding: 6px 8px;
+    display: none;
+  }
+
+  .lottery-notice.show {
+    display: block;
+  }
+
+  .history-frame {
+    margin-top: 10px;
+    padding: 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-hist {
+    padding: 10px 6px;
+    font-size: 13px;
+    border-radius: 7px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #64748b;
+  }
+
+  .btn-hist.active-highlight {
+    border: 2px solid #dc2626;
+    background: #fef9c3;
+    color: #991b1b;
+    font-weight: 800;
+  }
+
+  .status-split {
+    display: grid;
+    grid-template-columns: 1.45fr 0.55fr;
+    gap: 8px;
+    align-items: start;
+  }
+
+  .sub-panel {
+    background: var(--bg-sub);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px;
+  }
+
+  .sub-panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .bench-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .bench-col-head {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+  }
+
+  .bench-item {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+    padding: 5px 5px;
+    border-radius: 5px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 4px;
+    line-height: 1.25;
+  }
+
+  .bench-item.resting-item {
+    border: 1.5px dashed #d97706;
+    background: #fffbeb;
+    cursor: pointer;
+  }
+
+  .bench-hint {
+    font-size: 10px;
+    color: #b45309;
+    font-weight: 700;
+    margin-top: 2px;
+    white-space: normal;
+  }
+
+  .count-big-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 4px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+
+  .count-num {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--accent-dark);
+    line-height: 1.1;
+  }
+
+  .count-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    margin-top: 3px;
+  }
+
+  .ended-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ended-chip {
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .empty-note {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .att-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .btn-danger-outline {
+    background: #fef2f2;
+    border: 1px solid #ef4444;
+    color: #b91c1c;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 6px;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    background: #f8fafc;
+    font-size: 12px;
+    color: #334155;
+  }
+
+  tr.row-joined {
+    background: #f0f9ff;
+  }
+
+  .chk-large {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+
+  .order-ctrl {
+    display: inline-flex;
+    gap: 5px;
+  }
+
+  .btn-ord {
+    padding: 4px 9px;
+    font-size: 12px;
+    border: 1px solid #94a3b8;
+    background: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 800;
+  }
+
+  .admin-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+
+  select.mini-sel {
+    font-size: 12px;
+    padding: 3px 4px;
+    border-radius: 4px;
+    border: 1px solid #94a3b8;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(241, 245, 249, 0.58);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-backdrop.bottom-align {
+    align-items: flex-end;
+    padding-bottom: 24px;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 2px solid #0f172a;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+  }
+
+  .modal-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .modal-msg {
+    font-size: 13px;
+    margin-bottom: 12px;
+    line-height: 1.45;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .cand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .cand-btn {
+    padding: 9px 10px;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: pre;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="app-title-bar">Gem_Ver.3_テニス組合せ進行_26.11.29</div>
+
+  <div class="top-tabs">
+    <button class="tab-btn active" data-tab="game" onclick="switchTab('game')">ゲーム進行</button>
+    <button class="tab-btn" data-tab="att" onclick="switchTab('att')">出 欠</button>
+    <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">出場回数</button>
+  </div>
+
+  <!-- ==================== タブ1：ゲーム進行 ==================== -->
+  <section id="page-game" class="page active">
+    <div class="card">
+      <div class="timer-row">
+        <div>
+          <div class="timer-meta" id="timer-rule-label">残り時間（20分制限・10/15/終了アラーム）</div>
+          <div class="timer-display" id="timer-display">20:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-sm btn-primary" id="btn-timer-toggle" onclick="toggleTimer()">開始</button>
+          <button class="btn btn-sm" onclick="resetTimer()">リセット</button>
+          <button class="btn btn-sm btn-alarm-on" id="btn-alarm-toggle" onclick="toggleAlarm()">アラーム:ON</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title" id="current-match-title">現在試合中：開始前</span>
+        <span class="match-status-note" id="current-match-note">開始時は、１～４番をセット済</span>
+      </div>
+      <div class="court-box" id="current-court-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title" id="next-match-title">第1試合予定</span>
+        <span class="match-status-note" id="next-match-type">-</span>
+      </div>
+      <div class="court-box" id="next-court-box"></div>
+
+      <div class="lottery-row">
+        <button class="btn btn-lottery" onclick="lotteryWithinPair()">ペア内で再組合せ</button>
+        <button class="btn btn-lottery" onclick="lotteryNewMembers()">別メンバーで組合せ</button>
+      </div>
+
+      <button class="btn btn-start" id="btn-start-match" onclick="startNextMatch()">第1試合を開始する</button>
+
+      <div class="lottery-notice" id="lottery-notice"></div>
+
+      <div class="history-frame">
+        <button class="btn btn-hist" id="btn-undo" onclick="undoMatch()">1試合前に戻す</button>
+        <button class="btn btn-hist" id="btn-redo" onclick="redoMatch()">やりなおし</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="status-split">
+        <div class="sub-panel">
+          <div class="sub-panel-title">待機中のメンバー</div>
+          <div class="bench-2col">
+            <div>
+              <div class="bench-col-head">男性</div>
+              <div id="bench-male-list"></div>
+            </div>
+            <div>
+              <div class="bench-col-head">女性</div>
+              <div id="bench-female-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <div class="sub-panel-title" id="joined-count-header">8名参加</div>
+          <div class="count-big-box">
+            <div class="count-num" id="joined-count-num">8</div>
+            <div class="count-label">名参加</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">本日終了したメンバー</span>
+        <span class="empty-note">タップで復活可能</span>
+      </div>
+      <div class="ended-list" id="ended-members-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== タブ2：出 欠 ==================== -->
+  <section id="page-att" class="page">
+    <div class="card">
+      <div class="att-toolbar">
+        <span class="card-title" id="att-header-title">出欠登録（8名参加）</span>
+        <button class="btn-danger-outline" onclick="confirmClearAllAttendance()">全員解除</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:52px;">番号</th>
+            <th style="width:48px;">参加</th>
+            <th>名前</th>
+            <th style="width:82px;">順番入替</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== タブ3：出場回数 ==================== -->
+  <section id="page-stats" class="page">
+    <div class="card">
+      <div class="admin-bar">
+        <span class="card-title">出場・休息回数一覧</span>
+        <button class="btn btn-sm" id="btn-admin-lock" onclick="toggleAdminMode()">管理者ロック: OFF</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:46px;">番号</th>
+            <th>名前</th>
+            <th style="width:54px;">出場</th>
+            <th style="width:54px;">休</th>
+            <th class="admin-col" style="display:none;width:54px;">性別</th>
+            <th class="admin-col" style="display:none;width:64px;">Lv</th>
+          </tr>
+        </thead>
+        <tbody id="stats-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- 汎用確認・選択モーダル -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">確認</div>
+    <div class="modal-msg" id="modal-msg"></div>
+    <div class="cand-list" id="modal-candidates" style="display:none;"></div>
+    <div class="modal-actions" id="modal-actions">
+      <button class="btn btn-sm" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-sm btn-primary" id="modal-ok-btn">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const INITIAL_MEMBERS = [
+  { id: 1,  name: '佐藤', sex: 'M', lv: 2 },
+  { id: 2,  name: '小沢', sex: 'M', lv: 2 },
+  { id: 3,  name: '星幸', sex: 'M', lv: 2 },
+  { id: 4,  name: '高橋', sex: 'M', lv: 3 },
+  { id: 5,  name: '目黒', sex: 'M', lv: 3 },
+  { id: 6,  name: '穴沢', sex: 'M', lv: 2 },
+  { id: 7,  name: '森山', sex: 'M', lv: 2 },
+  { id: 8,  name: '関',   sex: 'F', lv: 1 },
+  { id: 9,  name: '井上', sex: 'F', lv: 2 },
+  { id: 10, name: '金原', sex: 'F', lv: 1 },
+  { id: 11, name: '星ミ', sex: 'F', lv: 2 },
+  { id: 12, name: '遠藤', sex: 'F', lv: 2 },
+  { id: 13, name: '酒井', sex: 'F', lv: 2 },
+  { id: 14, name: '吉田', sex: 'F', lv: 2 }
+];
+
+// 試作プリセット8名：①小沢(2), ②目黒(5), ③井上(9), ④吉田(14), ⑤星幸(3), ⑥星ミ(11), ⑦高橋(4), ⑧関(8)
+const PRESET_ORDER = [2, 5, 9, 14, 3, 11, 4, 8];
+
+let state = {
+  members: [],
+  joinedOrder: [],
+  endedIds: [],
+  playedCount: {},
+  restCount: {},
+  restNextFlag: {},
+  matchNumber: 0,
+  currentMatch: null,
+  nextMatch: null,
+  undoStack: [],
+  redoStack: [],
+  lastHistoryAction: null,
+  adminUnlocked: false,
+  timerSec: 20 * 60,
+  timerRunning: false,
+  alarmEnabled: true,
+  fired10: false,
+  fired15: false,
+  firedEnd: false
+};
+
+let timerInterval = null;
+let audioCtx = null;
+
+function initState() {
+  state.members = INITIAL_MEMBERS.map(m => ({ ...m }));
+  state.joinedOrder = [...PRESET_ORDER];
+  state.endedIds = [];
+  state.playedCount = {};
+  state.restCount = {};
+  state.restNextFlag = {};
+  state.members.forEach(m => {
+    state.playedCount[m.id] = 0;
+    state.restCount[m.id] = 0;
+    state.restNextFlag[m.id] = false;
+  });
+  state.matchNumber = 0;
+  state.currentMatch = null;
+  state.undoStack = [];
+  state.redoStack = [];
+  state.lastHistoryAction = null;
+  state.timerSec = 20 * 60;
+  state.timerRunning = false;
+  state.fired10 = false;
+  state.fired15 = false;
+  state.firedEnd = false;
+
+  // 第1試合：小沢(2)・井上(9) 対 目黒(5)・吉田(14)
+  state.nextMatch = {
+    num: 1,
+    pairA: [2, 9],
+    pairB: [5, 14],
+    pairCycleIndex: 0
+  };
+  clearLotteryNotice();
+  renderAll();
+}
+
+function getMember(id) {
+  return state.members.find(m => m.id === id);
+}
+
+function formatName3(name) {
+  const chars = [...name];
+  while (chars.length < 3) chars.push(' ');
+  return chars.slice(0, 3).join('');
+}
+
+function formatPlayerLine(id) {
+  const m = getMember(id);
+  if (!m) return '';
+  const p = state.playedCount[id] || 0;
+  const r = state.restCount[id] || 0;
+  return `${formatName3(m.name)} 出${p} 休${r}`;
+}
+
+function formatBenchLine(id) {
+  const m = getMember(id);
+  if (!m) return '';
+  const idx = state.joinedOrder.indexOf(id);
+  const numStr = idx >= 0 ? String(idx + 1).padStart(2, ' ') : '  ';
+  const p = state.playedCount[id] || 0;
+  const r = state.restCount[id] || 0;
+  return `${numStr}${formatName3(m.name)} 出${p} 休${r}`;
+}
+
+function nameSpanHtml(id, extraClass = '') {
+  const m = getMember(id);
+  const fClass = m && m.sex === 'F' ? ' female-name' : '';
+  return `<span class="${fClass}${extraClass}">${formatPlayerLine(id)}</span>`; }  function ensureAudio() { if (!audioCtx) { const Ctx = window.AudioContext \vert{}\vert{} window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); } }  function playAlarm(type) { if (!state.alarmEnabled) return; try { ensureAudio(); if (!audioCtx) return; const now = audioCtx.currentTime;  if (type === 'warn') { [0, 0.25].forEach(offset => { const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(784, now + offset); gain.gain.setValueAtTime(0.18, now + offset); gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now + offset); osc.stop(now + offset + 0.19); }); } else if (type === 'end') { [0, 0.2, 0.4].forEach(offset => { const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(1046.5, now + offset); gain.gain.setValueAtTime(0.26, now + offset); gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now + offset); osc.stop(now + offset + 0.17); }); } else if (type === 'alert') { const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(520, now); gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.3); } } catch (e) {} }  function toggleTimer() { ensureAudio(); state.timerRunning = !state.timerRunning; if (state.timerRunning) { if (!timerInterval) { timerInterval = setInterval(tickTimer, 1000); } } else { clearInterval(timerInterval); timerInterval = null; } renderTimer(); }  function resetTimer() { clearInterval(timerInterval); timerInterval = null; state.timerRunning = false; state.timerSec = 20 * 60; state.fired10 = false; state.fired15 = false; state.firedEnd = false; renderTimer(); }  function toggleAlarm() { state.alarmEnabled = !state.alarmEnabled; renderTimer(); }  function tickTimer() { if (!state.timerRunning) return; state.timerSec -= 1; const elapsed = 20 * 60 - state.timerSec; if (elapsed >= 10 * 60 && !state.fired10) { state.fired10 = true; playAlarm('warn'); } if (elapsed >= 15 * 60 && !state.fired15) { state.fired15 = true; playAlarm('warn'); } if (state.timerSec <= 0 && !state.firedEnd) { state.firedEnd = true; playAlarm('end'); } renderTimer(); }  function renderTimer() { const disp = document.getElementById('timer-display'); const sec = state.timerSec; const sign = sec < 0 ? '-' : ''; const abs = Math.abs(sec); const mm = String(Math.floor(abs / 60)).padStart(2, '0'); const ss = String(abs \% 60).padStart(2, '0'); disp.textContent = `${sign}${mm}:${ss}`;
+
+  disp.classList.remove('warn-10', 'warn-15', 'over');
+  const elapsed = 20 * 60 - sec;
+  if (sec < 0) disp.classList.add('over');
+  else if (elapsed >= 15 * 60) disp.classList.add('warn-15');
+  else if (elapsed >= 10 * 60) disp.classList.add('warn-10');
+
+  document.getElementById('btn-timer-toggle').textContent = state.timerRunning ? '一時停止' : '開始';
+  const alarmBtn = document.getElementById('btn-alarm-toggle');
+  alarmBtn.textContent = state.alarmEnabled ? 'アラーム:ON' : 'アラーム:OFF';
+  alarmBtn.className = `btn btn-sm ${state.alarmEnabled ? 'btn-alarm-on' : 'btn-alarm-off'}`;
+}
+
+function getPairKind(pairIds) {
+  const m1 = getMember(pairIds[0]);
+  const m2 = getMember(pairIds[1]);
+  if (!m1 || !m2) return 'other';
+  if (m1.sex === 'M' && m2.sex === 'M') return 'MD';
+  if (m1.sex === 'F' && m2.sex === 'F') return 'WD';
+  return 'MX';
+}
+
+function getMatchupLabel(pairA, pairB) {
+  const kA = getPairKind(pairA);
+  const kB = getPairKind(pairB);
+  const labelMap = { MX: '混合', MD: '男ダブ', WD: '女ダブ', other: 'その他' };
+  return `${labelMap[kA]} 対 ${labelMap[kB]}`;
+}
+
+function scoreMatchup(pairA, pairB) {
+  const kA = getPairKind(pairA);
+  const kB = getPairKind(pairB);
+  if (kA === 'MX' && kB === 'MX') return 100;
+  if ((kA === 'WD' && kB === 'MD') || (kA === 'MD' && kB === 'WD')) return -1000;
+  if ((kA === 'MX' && kB === 'MD') || (kA === 'MD' && kB === 'MX')) {
+    const mdPair = kA === 'MD' ? pairA : pairB;
+    const m1 = getMember(mdPair[0]);
+    const m2 = getMember(mdPair[1]);
+    if (m1 && m2 && m1.lv === 3 && m2.lv === 3) {
+      return 10;
+    }
+    return 70;
+  }
+  return 50;
+}
+
+function allThreeSplits(fourIds) {
+  const [a, b, c, d] = fourIds;
+  return [
+    { pairA: [a, b], pairB: [c, d] },
+    { pairA: [a, c], pairB: [b, d] },
+    { pairA: [a, d], pairB: [b, c] }
+  ];
+}
+
+function buildNextMatch(excludeCurrentFour = false) {
+  const nextNum = state.matchNumber + 1;
+  const active = [...state.joinedOrder];
+  if (active.length < 4) {
+    state.nextMatch = null;
+    return;
+  }
+
+  // 第1試合開始前で、かつ強制再抽選でない場合は1～4番の固定セット（小沢・井上 vs 目黒・吉田など）を維持
+  if (state.matchNumber === 0 && !excludeCurrentFour && state.joinedOrder.length >= 4) {
+    const top4 = state.joinedOrder.slice(0, 4);
+    const splits = allThreeSplits(top4);
+    let best = splits[0];
+    let bestSc = -99999;
+    splits.forEach(sp => {
+      const sc = scoreMatchup(sp.pairA, sp.pairB);
+      if (sc > bestSc) {
+        bestSc = sc;
+        best = sp;
+      }
+    });
+    state.nextMatch = {
+      num: 1,
+      pairA: best.pairA,
+      pairB: best.pairB,
+      pairCycleIndex: 0
+    };
+    return;
+  }
+
+  const restingIds = active.filter(id => state.restNextFlag[id]);
+  const nonRestingIds = active.filter(id => !state.restNextFlag[id]);
+
+  const sortByPriority = (ids) => {
+    return [...ids].sort((a, b) => {
+      const pa = state.playedCount[a] || 0;
+      const pb = state.playedCount[b] || 0;
+      if (pa === 0 && pb > 0) return -1;
+      if (pb === 0 && pa > 0) return 1;
+      if (pa !== pb) return pa - pb;
+      const ra = state.restCount[a] || 0;
+      const rb = state.restCount[b] || 0;
+      if (ra !== rb) return rb - ra;
+      return state.joinedOrder.indexOf(a) - state.joinedOrder.indexOf(b);
+    });
+  };
+
+  let pool = [...sortByPriority(restingIds), ...sortByPriority(nonRestingIds)];
+
+  if (excludeCurrentFour && state.currentMatch) {
+    const curSet = new Set([...state.currentMatch.pairA, ...state.currentMatch.pairB]);
+    const others = pool.filter(id => !curSet.has(id));
+    if (others.length >= 4) {
+      pool = [...others, ...pool.filter(id => curSet.has(id))];
+    }
+  }
+
+  const topCandidates = pool.slice(0, Math.min(6, pool.length));
+  let bestFour = topCandidates.slice(0, 4);
+  let bestSplit = null;
+  let bestScore = -99999;
+
+  const combos = [];
+  for (let i = 0; i < topCandidates.length; i++) {
+    for (let j = i + 1; j < topCandidates.length; j++) {
+      for (let k = j + 1; k < topCandidates.length; k++) {
+        for (let l = k + 1; l < topCandidates.length; l++) {
+          combos.push([topCandidates[i], topCandidates[j], topCandidates[k], topCandidates[l]]);
+        }
+      }
+    }
+  }
+
+  combos.forEach((four, idx) => {
+    const basePriority = (combos.length - idx) * 2;
+    const splits = allThreeSplits(four);
+    splits.forEach(sp => {
+      const sc = scoreMatchup(sp.pairA, sp.pairB) + basePriority + Math.random() * 1.5;
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestFour = four;
+        bestSplit = sp;
+      }
+    });
+  });
+
+  state.nextMatch = {
+    num: nextNum,
+    pairA: bestSplit ? bestSplit.pairA : [bestFour[0], bestFour[1]],
+    pairB: bestSplit ? bestSplit.pairB : [bestFour[2], bestFour[3]],
+    pairCycleIndex: 0
+  };
+}
+
+function lotteryWithinPair() {
+  if (!state.nextMatch) return;
+  const four = [...state.nextMatch.pairA, ...state.nextMatch.pairB];
+  const splits = allThreeSplits(four);
+
+  const nextIdx = (state.nextMatch.pairCycleIndex || 0) + 1;
+  state.nextMatch.pairCycleIndex = nextIdx;
+
+  if (nextIdx >= 3) {
+    state.nextMatch.pairCycleIndex = 0;
+    state.nextMatch.pairA = splits[0].pairA;
+    state.nextMatch.pairB = splits[0].pairB;
+    playAlarm('alert');
+    showLotteryNotice('警告：ペア内の組合せが1巡（3回目）しました。最初の組合せに戻りました。');
+    renderGamePage();
+    return;
+  }
+
+  const chosen = splits[nextIdx];
+  state.nextMatch.pairA = chosen.pairA;
+  state.nextMatch.pairB = chosen.pairB;
+
+  const kA = getPairKind(chosen.pairA);
+  const kB = getPairKind(chosen.pairB);
+  if ((kA === 'MD' && kB === 'WD') || (kA === 'WD' && kB === 'MD')) {
+    playAlarm('alert');
+    showLotteryNotice('警告：「男ダブ 対 女ダブ」の組み合わせになりました。');
+  } else {
+    clearLotteryNotice();
+  }
+  renderGamePage();
+}
+
+function lotteryNewMembers() {
+  if (!state.nextMatch) return;
+  clearLotteryNotice();
+  buildNextMatch(true);
+  renderGamePage();
+}
+
+function showLotteryNotice(msg) {
+  const el = document.getElementById('lottery-notice');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function clearLotteryNotice() {
+  const el = document.getElementById('lottery-notice');
+  el.textContent = '';
+  el.classList.remove('show');
+}
+
+function takeSnapshot() {
+  return JSON.parse(JSON.stringify({
+    joinedOrder: state.joinedOrder,
+    endedIds: state.endedIds,
+    playedCount: state.playedCount,
+    restCount: state.restCount,
+    restNextFlag: state.restNextFlag,
+    matchNumber: state.matchNumber,
+    currentMatch: state.currentMatch,
+    nextMatch: state.nextMatch
+  }));
+}
+
+function applySnapshot(snap) {
+  state.joinedOrder = [...snap.joinedOrder];
+  state.endedIds = [...snap.endedIds];
+  state.playedCount = { ...snap.playedCount };
+  state.restCount = { ...snap.restCount };
+  state.restNextFlag = { ...snap.restNextFlag };
+  state.matchNumber = snap.matchNumber;
+  state.currentMatch = snap.currentMatch ? JSON.parse(JSON.stringify(snap.currentMatch)) : null;
+  state.nextMatch = snap.nextMatch ? JSON.parse(JSON.stringify(snap.nextMatch)) : null;
+}
+
+function startNextMatch() {
+  if (!state.nextMatch) return;
+  state.undoStack.push(takeSnapshot());
+  state.redoStack = [];
+  state.lastHistoryAction = null;
+
+  const starting = {
+    num: state.nextMatch.num,
+    pairA: [...state.nextMatch.pairA],
+    pairB: [...state.nextMatch.pairB]
+  };
+  state.currentMatch = starting;
+  state.matchNumber = starting.num;
+
+  const playingIds = new Set([...starting.pairA, ...starting.pairB]);
+
+  playingIds.forEach(id => {
+    state.playedCount[id] = (state.playedCount[id] || 0) + 1;
+    state.restNextFlag[id] = false;
+  });
+
+  state.joinedOrder.forEach(id => {
+    if (!playingIds.has(id)) {
+      state.restCount[id] = (state.restCount[id] || 0) + 1;
+    }
+  });
+
+  clearLotteryNotice();
+  buildNextMatch(false);
+  renderAll();
+}
+
+function undoMatch() {
+  if (state.undoStack.length === 0) return;
+  state.redoStack.push(takeSnapshot());
+  const prev = state.undoStack.pop();
+  applySnapshot(prev);
+  state.lastHistoryAction = 'undo';
+  clearLotteryNotice();
+  renderAll();
+}
+
+function redoMatch() {
+  if (state.redoStack.length === 0) return;
+  state.undoStack.push(takeSnapshot());
+  const next = state.redoStack.pop();
+  applySnapshot(next);
+  state.lastHistoryAction = 'redo';
+  clearLotteryNotice();
+  renderAll();
+}
+
+function promptRestMember(id) {
+  const m = getMember(id);
+  if (!m) return;
+  openModal({
+    title: '1回休みの確認',
+    msg: `「${m.name}」さんを1回休みにしますか？（次の試合で優先復帰します）`, bottomAlign: true, onOk: () => { state.restNextFlag[id] = true; if (state.nextMatch) { const idxA = state.nextMatch.pairA.indexOf(id); const idxB = state.nextMatch.pairB.indexOf(id); if (idxA >= 0 \vert{}\vert{} idxB >= 0) { buildNextMatch(false); } } renderAll(); } }); }  function promptEndMember(id) { const m = getMember(id); if (!m) return; openModal({ title: '本日終了の確認', msg: `「${m.name}」さんを本日終了（参加メンバーから外す）にしますか？`,
+    bottomAlign: true,
+    onOk: () => {
+      state.joinedOrder = state.joinedOrder.filter(x => x !== id);
+      state.restNextFlag[id] = false;
+      if (!state.endedIds.includes(id)) {
+        state.endedIds.push(id);
+      }
+      buildNextMatch(false);
+      renderAll();
+    }
+  });
+}
+
+function promptCancelRest(id) {
+  const m = getMember(id);
+  if (!m || !state.restNextFlag[id]) return;
+  openModal({
+    title: '1回休みの解除',
+    msg: `「${m.name}」さんの1回休みを解除して、次の試合の抽選対象に戻しますか？`, bottomAlign: true, onOk: () => { state.restNextFlag[id] = false; buildNextMatch(false); renderAll(); } }); }  function promptReviveMember(id) { const m = getMember(id); if (!m) return; openModal({ title: '参加復活の確認', msg: `「${m.name}」さんを本日の参加メンバーに復活させますか？`,
+    bottomAlign: true,
+    onOk: () => {
+      state.endedIds = state.endedIds.filter(x => x !== id);
+      if (!state.joinedOrder.includes(id)) {
+        state.joinedOrder.push(id);
+      }
+      buildNextMatch(false);
+      renderAll();
+    }
+  });
+}
+
+function openRetModal(outId) {
+  const outMember = getMember(outId);
+  if (!outMember || !state.currentMatch) return;
+
+  const playingSet = new Set([...state.currentMatch.pairA, ...state.currentMatch.pairB]);
+  const candidates = state.joinedOrder.filter(id => !playingSet.has(id));
+
+  if (candidates.length === 0) {
+    openModal({
+      title: '交代不可',
+      msg: '交代可能な待機メンバーがいません。',
+      bottomAlign: false,
+      onlyClose: true
+    });
+    return;
+  }
+
+  openModal({
+    title: `試合中交代（Ret）：${outMember.name}`, msg: '交代に入る待機メンバーを選択してください：', bottomAlign: false, candidates: candidates.map(cid => ({ id: cid, label: formatBenchLine(cid), onSelect: () => { const replaceInPair = (pair) => pair.map(x => (x === outId ? cid : x)); state.currentMatch.pairA = replaceInPair(state.currentMatch.pairA); state.currentMatch.pairB = replaceInPair(state.currentMatch.pairB);  state.playedCount[outId] = Math.max(0, (state.playedCount[outId] \vert{}\vert{} 0) - 1); state.restCount[outId] = (state.restCount[outId] \vert{}\vert{} 0) + 1;  state.playedCount[cid] = (state.playedCount[cid] \vert{}\vert{} 0) + 1; state.restCount[cid] = Math.max(0, (state.restCount[cid] \vert{}\vert{} 0) - 1); state.restNextFlag[cid] = false;  buildNextMatch(false); renderAll(); } })) }); }  // 出欠操作：チェックを入れた順に参加メンバーへ追加、外したら詰めて再ソート function toggleAttendance(id) { const idx = state.joinedOrder.indexOf(id); if (idx >= 0) { state.joinedOrder.splice(idx, 1); state.restNextFlag[id] = false; } else { state.endedIds = state.endedIds.filter(x => x !== id); state.joinedOrder.push(id); } buildNextMatch(false); renderAll(); }  function moveJoinedOrder(id, delta) { const idx = state.joinedOrder.indexOf(id); if (idx < 0) return; const target = idx + delta; if (target < 0 \vert{}\vert{} target >= state.joinedOrder.length) return; const arr = [...state.joinedOrder]; const [item] = arr.splice(idx, 1); arr.splice(target, 0, item); state.joinedOrder = arr; buildNextMatch(false); renderAll(); }  function confirmClearAllAttendance() { openModal({ title: '全員解除の確認', msg: '参加チェックと出場番号をすべて解除してよろしいですか？', bottomAlign: false, onOk: () => { state.joinedOrder = []; state.endedIds = []; state.currentMatch = null; state.nextMatch = null; state.matchNumber = 0; state.undoStack = []; state.redoStack = []; state.lastHistoryAction = null; state.members.forEach(m => { state.playedCount[m.id] = 0; state.restCount[m.id] = 0; state.restNextFlag[m.id] = false; }); clearLotteryNotice(); renderAll(); } }); }  function toggleAdminMode() { state.adminUnlocked = !state.adminUnlocked; renderAll(); }  function updateMemberSex(id, val) { const m = getMember(id); if (m) m.sex = val; renderAll(); }  function updateMemberLv(id, val) { const m = getMember(id); if (m) m.lv = Number(val); renderAll(); }  function switchTab(tabName) { document.querySelectorAll('.tab-btn').forEach(b => { b.classList.toggle('active', b.dataset.tab === tabName); }); document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); }); document.getElementById(`page-${tabName}`).classList.add('active');
+}
+
+let pendingOkCallback = null;
+
+function openModal({ title, msg, bottomAlign = false, onOk = null, candidates = null, onlyClose = false }) {
+  const backdrop = document.getElementById('modal-backdrop');
+  backdrop.classList.toggle('bottom-align', bottomAlign);
+  backdrop.classList.add('open');
+
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-msg').textContent = msg;
+
+  const candWrap = document.getElementById('modal-candidates');
+  const actionsWrap = document.getElementById('modal-actions');
+  const okBtn = document.getElementById('modal-ok-btn');
+
+  if (candidates && candidates.length > 0) {
+    candWrap.style.display = 'flex';
+    candWrap.innerHTML = '';
+    actionsWrap.style.display = 'none';
+    candidates.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'cand-btn';
+      btn.textContent = c.label;
+      btn.onclick = () => {
+        closeModal();
+        c.onSelect();
+      };
+      candWrap.appendChild(btn);
+    });
+  } else {
+    candWrap.style.display = 'none';
+    actionsWrap.style.display = 'flex';
+    if (onlyClose) {
+      okBtn.style.display = 'none';
+    } else {
+      okBtn.style.display = 'inline-flex';
+      pendingOkCallback = onOk;
+      okBtn.onclick = () => {
+        const cb = pendingOkCallback;
+        closeModal();
+        if (cb) cb();
+      };
+    }
+  }
+}
+
+function closeModal() {
+  pendingOkCallback = null;
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+function renderAll() {
+  renderTimer();
+  renderGamePage();
+  renderAttendancePage();
+  renderStatsPage();
+}
+
+function renderGamePage() {
+  const curTitle = document.getElementById('current-match-title');
+  const curNote = document.getElementById('current-match-note');
+  const curBox = document.getElementById('current-court-box');
+
+  if (!state.currentMatch) {
+    curTitle.textContent = '現在試合中：開始前';
+    curNote.textContent = '開始時は、１～４番をセット済';
+    curBox.innerHTML = `
+      <div class="pair-col">
+        <div class="player-slot"><span class="player-line">１番セット済</span></div>
+        <div class="player-slot"><span class="player-line">２番セット済</span></div>
+      </div>
+      <div class="vs-badge">対</div>
+      <div class="pair-col">
+        <div class="player-slot"><span class="player-line">３番セット済</span></div>
+        <div class="player-slot"><span class="player-line">４番セット済</span></div>
+      </div>
+    `;
+  } else {
+    curTitle.textContent = `現在試合

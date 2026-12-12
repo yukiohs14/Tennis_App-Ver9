@@ -1,0 +1,4107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="テニス組合せ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f1f5f9">
+<title>Gem_Ver.12.4_テニス組合せ_2026/12/09</title>
+<script>
+// Android / iOS ホーム画面追加時の全画面（standalone）表示用マニフェスト＆アイコン動的生成
+(function setupStandalonePWA() {
+  try {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="112" fill="#15803d"/>
+      <circle cx="256" cy="256" r="154" fill="#a3e635" stroke="#ffffff" stroke-width="18"/>
+      <path d="M138 158 C215 215, 215 297, 138 354" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+      <path d="M374 158 C297 215, 297 297, 374 354" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+    </svg>`;
+    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
+
+    // data: URL ではなく Blob URL で manifest を生成（Android Chrome の WebAPK / standalone 判定対応）
+    const cleanUrl = window.location.href.split('#')[0];
+    const manifest = {
+      id: cleanUrl,
+      name: 'テニス組合せ',
+      short_name: 'テニス組合せ',
+      start_url: cleanUrl,
+      display: 'standalone',
+      display_override: ['standalone', 'fullscreen'],
+      orientation: 'portrait',
+      background_color: '#f1f5f9',
+      theme_color: '#f1f5f9',
+      icons: [
+        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const manifestUrl = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = manifestUrl;
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-bg: #eff6ff;
+    --female: #d9381e;
+    --male: #0f172a;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --warn: #b45309;
+    --warn-bg: #fef9c3;
+    --success: #15803d;
+    --success-bg: #f0fdf4;
+    --radius: 9px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.3;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 4px 7px 24px;
+  }
+
+  /* 最上段タブ（4タブ構成・アイコンなし・右端に全画面切替ボタン配置） */
+  .tab-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+
+  .tab-bar {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: var(--radius);
+  }
+
+  .btn-fullscreen-top {
+    flex-shrink: 0;
+    border: 1.5px solid #94a3b8;
+    background: #ffffff;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 0 7px;
+    height: 33px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-fullscreen-top.is-full {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1d4ed8;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: #334155;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 7px 1px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.14);
+  }
+
+  /* 共通カード */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 7px;
+    margin-bottom: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  /* 1. 現在試合中枠：濃いグリーン背景 */
+  #current-match-card {
+    background: #a5d6a7;
+    border: 2px solid #2e7d32;
+  }
+
+  #current-match-card .team-col {
+    background: #c8e6c9;
+    border-color: #43a047;
+  }
+
+  #current-match-card .timer-box {
+    background: #ffffff;
+    border-color: #43a047;
+  }
+
+  /* 2. 次試合（第〇試合予定）枠：薄めグリーン背景（以前の試合中色） */
+  #next-match-card {
+    background: #dcf1dd;
+    border: 1.5px solid #66bb6a;
+  }
+
+  #next-match-card .team-col {
+    background: #edf7ed;
+    border-color: #81c784;
+  }
+
+  /* 3. 次の次（第〇試合予定）枠：白背景 */
+  #next-next-match-card {
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+  }
+
+  #next-next-match-card .team-col {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+
+  .section-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .badge-primary { background: #dbeafe; color: #1e40af; }
+
+  /* 第〇試合予定の右側に配置するコンパクト警告・通知バッジ */
+  .inline-warn-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    color: #b91c1c;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .inline-notice-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #fefce8;
+    border: 1.5px solid #ca8a04;
+    color: #854d0e;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 6px;
+    line-height: 1.2;
+  }
+
+  /* 試合終了ボタン（現在試合中のすぐ横） */
+  .btn-finish-match {
+    border: 1.5px solid #1b5e20;
+    background: #ffffff;
+    color: #1b5e20;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 24px;
+  }
+
+  .btn-finish-match:active {
+    background: #e8f5e9;
+  }
+
+  /* 第〇試合予定の横の「開 始」ボタン */
+  .btn-inline-start {
+    border: none;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(29, 78, 216, 0.35);
+    min-height: 25px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .btn-inline-start:active {
+    transform: scale(0.97);
+  }
+
+  /* タイマーバー */
+  .timer-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 3px 6px;
+    margin-bottom: 5px;
+  }
+
+  .timer-box.warn-10 {
+    background: #fefce8;
+    border-color: #eab308;
+  }
+
+  .timer-box.time-up {
+    background: #fef2f2;
+    border-color: #ef4444;
+    animation: pulseWarn 1s infinite alternate;
+  }
+
+  @keyframes pulseWarn {
+    from { background: #fef2f2; }
+    to { background: #fee2e2; }
+  }
+
+  .timer-display {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 17.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #0f172a;
+    min-width: 58px;
+  }
+
+  .timer-controls {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .btn-xs {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 25px;
+  }
+
+  .btn-xs.active-on {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+  }
+
+  .btn-xs.alarm-off {
+    background: #f1f5f9;
+    color: #94a3b8;
+  }
+
+  /* 試合コート（左右ペア＋VS） */
+  .court-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 4px;
+    align-items: stretch;
+  }
+
+  .court-transitioning {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 74px;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1.5px dashed #94a3b8;
+    border-radius: 7px;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+
+  .team-col {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+  }
+
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 11.5px;
+    color: #475569;
+    padding: 0 1px;
+  }
+
+  .player-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 4px;
+    min-height: 31px;
+    gap: 2px;
+  }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .p-name {
+    display: inline-block;
+    width: 3.1em;
+    font-weight: 800;
+    color: var(--male);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .p-name.female {
+    color: var(--female);
+  }
+
+  .p-stats {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #475569;
+    letter-spacing: -0.02em;
+  }
+
+  .slot-btns {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .btn-mini {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    min-width: 23px;
+    min-height: 23px;
+    line-height: 1;
+  }
+
+  .btn-rest {
+    background: #fef9c3;
+    border-color: #eab308;
+    color: #854d0e;
+  }
+
+  .btn-end {
+    background: #fee2e2;
+    border-color: #f87171;
+    color: #991b1b;
+  }
+
+  .btn-ret {
+    background: #ffedd5;
+    border-color: #fb923c;
+    color: #9a3412;
+    padding: 2px 5px;
+  }
+
+  /* 枠内操作ボタン群（コンパクト2列×2段） */
+  .slot-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 5px;
+  }
+
+  .btn-slot-act {
+    border: 1.5px solid #94a3b8;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 7px;
+    padding: 6px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 31px;
+    text-align: center;
+  }
+
+  .btn-slot-act:active {
+    transform: scale(0.98);
+  }
+
+  .btn-slot-act.male-btn {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    color: #1e40af;
+  }
+
+  .btn-slot-act.female-btn {
+    border-color: #f87171;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  /* 通知バナー */
+  .notice-banner {
+    background: #fefce8;
+    border: 1.5px solid #ca8a04;
+    color: #854d0e;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    margin-top: 5px;
+  }
+
+  /* 1試合前に戻す・やりなおし外枠 */
+  .history-frame {
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #f8fafc;
+  }
+
+  .btn-hist {
+    border: 1.5px solid #cbd5e1;
+    background: #e2e8f0;
+    color: #94a3b8;
+    border-radius: 6px;
+    padding: 6px 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: not-allowed;
+    min-height: 33px;
+  }
+
+  .btn-hist.enabled {
+    border: 2px solid #dc2626;
+    background: #fffde7;
+    color: #991b1b;
+    cursor: pointer;
+  }
+
+  /* 待機中メンバー（男性左・女性右の2列） */
+  .standby-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .standby-col-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 4px;
+    min-height: 36px;
+  }
+
+  .standby-col-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 3px;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 2px;
+  }
+
+  .standby-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 4px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+  }
+
+  .standby-item:active {
+    background: #fee2e2;
+  }
+
+  .standby-item.resting-now {
+    background: #fef9c3;
+    border-color: #eab308;
+  }
+
+  .rest-pill {
+    font-size: 9.5px;
+    background: #eab308;
+    color: #fff;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+
+  /* 本日終了したメンバー */
+  .finished-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .finished-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* 出欠タブ（全14名がスクロールなしで見やすいコンパクト行間） */
+  .att-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 7px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+    user-select: none;
+    min-height: 31px;
+  }
+
+  .att-row:last-child {
+    border-bottom: none;
+  }
+
+  .att-row.checked {
+    background: #eff6ff;
+  }
+
+  .att-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .entry-num-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 23px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 12px;
+    background: #f8fafc;
+    color: #1e293b;
+    flex-shrink: 0;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .att-row.checked .entry-num-btn {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .att-name-block {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .att-stats-text {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .att-stats-text.unattended {
+    color: #94a3b8;
+  }
+
+  .order-btns {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .btn-ord {
+    border: 1px solid #94a3b8;
+    background: #ffffff;
+    border-radius: 5px;
+    width: 27px;
+    height: 24px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .btn-ord:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .admin-inline-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+
+  .admin-select, .admin-num {
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 1px 3px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #fff;
+  }
+
+  .admin-num {
+    width: 34px;
+    text-align: center;
+  }
+
+  .admin-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fefce8;
+    border: 1px solid #eab308;
+    border-radius: 7px;
+    padding: 4px 8px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #854d0e;
+  }
+
+  /* モーダル配置（デフォルト下部・管理者PIN上寄り・試合終了確認は第〇試合予定のすぐ下位置） */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.34);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .modal-backdrop.top-aligned {
+    align-items: flex-start;
+    padding-top: 28px;
+  }
+
+  .modal-backdrop.under-next-aligned {
+    align-items: flex-start;
+    padding-top: 268px;
+  }
+
+  .bottom-dialog {
+    width: 100%;
+    max-width: 464px;
+    background: #ffffff;
+    border: 2px solid #1e293b;
+    border-radius: 13px;
+    padding: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.24);
+    animation: slideUp 0.14s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(14px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .dialog-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .dialog-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .btn-skip-header {
+    border: 1px solid #94a3b8;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .dialog-body {
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 9px;
+  }
+
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-dlg-cancel {
+    border: 1.5px solid #94a3b8;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 8px;
+    padding: 9px 4px;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-dlg-ok {
+    border: none;
+    background: #dc2626;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 9px 4px;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-dlg-ok.primary {
+    background: #1d4ed8;
+  }
+
+  .btn-dlg-ok:disabled {
+    background: #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .sub-choice-box {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+  }
+
+  .sub-choice-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 5px;
+  }
+
+  .ret-candidates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    max-height: 155px;
+    overflow-y: auto;
+  }
+
+  .ret-cand-btn {
+    border: 1.5px solid #3b82f6;
+    background: #ffffff;
+    border-radius: 7px;
+    padding: 6px 5px;
+    font-weight: 800;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pin-input {
+    width: 100%;
+    font-size: 22px;
+    letter-spacing: 0.35em;
+    text-align: center;
+    font-weight: 800;
+    padding: 7px;
+    border: 2px solid #3b82f6;
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+
+  /* 対戦履歴（縦揃え固定グリッド・勝赤／敗青） */
+  .match-rec-row {
+    display: grid;
+    grid-template-columns: 24px 1fr 56px 1fr;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 5px 2px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    gap: 2px;
+  }
+
+  .match-rec-row:last-child {
+    border-bottom: none;
+  }
+
+  .rec-no {
+    color: #475569;
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .rec-team-grid {
+    display: grid;
+    grid-template-columns: 3.1em 3.1em;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .rec-player-cell {
+    display: inline-block;
+    width: 3.1em;
+    text-align: center;
+    font-weight: 800;
+    color: var(--male);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .rec-player-cell.female {
+    color: var(--female);
+  }
+
+  .rec-score-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  .num-win { color: #dc2626; }
+  .num-loss { color: #2563eb; }
+  .num-draw { color: #334155; }
+
+  /* 個人記録テーブル（コンパクト行間・順位タップ除外対応） */
+  .indiv-scroll-wrap {
+    overflow-x: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+  }
+
+  .indiv-table {
+    border-collapse: collapse;
+    font-size: 12px;
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  .indiv-table th, .indiv-table td {
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #f1f5f9;
+    padding: 4px 5px;
+    text-align: center;
+  }
+
+  .indiv-table th {
+    background: #f8fafc;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  .indiv-table th.sticky-col, .indiv-table td.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #ffffff;
+    text-align: left;
+    border-right: 1.5px solid #cbd5e1;
+    padding-left: 6px;
+  }
+
+  .indiv-table th.sticky-col {
+    background: #f8fafc;
+    z-index: 3;
+  }
+
+  .sc-win {
+    color: #dc2626;
+    font-weight: 800;
+    background: #fef2f2;
+  }
+
+  .sc-loss {
+    color: #2563eb;
+    font-weight: 800;
+    background: #eff6ff;
+  }
+
+  .sc-excluded {
+    opacity: 0.36;
+    font-weight: 600;
+  }
+
+  .summary-col {
+    font-weight: 800;
+    background: #f8fafc;
+  }
+
+  .rank-cell-btn {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    color: #1e293b;
+  }
+
+  .rank-cell-btn.excluded-rank {
+    color: #94a3b8;
+    background: #f1f5f9;
+  }
+
+  /* 個人履歴（対戦相手・ペア実績マトリクス） */
+  .h2h-table {
+    border-collapse: collapse;
+    font-size: 11.5px;
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  .h2h-table th, .h2h-table td {
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #f1f5f9;
+    padding: 5px 4px;
+    text-align: center;
+  }
+
+  .h2h-table th {
+    background: #f8fafc;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  .h2h-table th.sticky-col, .h2h-table td.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #ffffff;
+    text-align: left;
+    border-right: 1.5px solid #cbd5e1;
+    padding-left: 6px;
+  }
+
+  .h2h-table th.sticky-col {
+    background: #f8fafc;
+    z-index: 3;
+  }
+
+  .h2h-self {
+    background: #e2e8f0;
+    color: #94a3b8;
+  }
+
+  .h2h-unplayed {
+    background: #fefce8;
+    color: #b45309;
+    font-weight: 800;
+  }
+
+  .h2h-played {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 800;
+  }
+
+  .unplayed-card-item {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 5px 4px;
+    font-size: 12px;
+  }
+
+  .unplayed-card-item:last-child {
+    border-bottom: none;
+  }
+
+  .chip-unplayed {
+    display: inline-block;
+    background: #fef9c3;
+    border: 1px solid #eab308;
+    border-radius: 5px;
+    padding: 1px 5px;
+    margin: 1px 2px;
+    font-weight: 800;
+    font-size: 11.5px;
+  }
+
+  .chip-played {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 1px 5px;
+    margin: 1px 2px;
+    font-weight: 700;
+    font-size: 11px;
+    color: #475569;
+  }
+
+  /* スコア記録モーダル */
+  .winner-columns-grid {
+    display: grid;
+    grid-template-columns: 1fr 22px 1fr;
+    align-items: start;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .winner-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .winner-vs-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    font-weight: 900;
+    font-size: 14px;
+    color: #475569;
+  }
+
+  .btn-winner-pair {
+    width: 100%;
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 9px;
+    padding: 9px 4px;
+    font-size: 16px;
+    font-weight: 900;
+    text-align: center;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+
+  .btn-winner-pair.selected {
+    border: 2.5px solid #dc2626;
+    background: #fef2f2;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+  }
+
+  .winner-name-m { color: #0f172a; }
+  .winner-name-f { color: #dc2626; }
+
+  .score-list-under-winner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .btn-score-row {
+    width: 100%;
+    border: 1.5px solid #94a3b8;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 7px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+  }
+
+  .btn-score-row.selected {
+    border: 2.5px solid #dc2626;
+    background: #fef2f2;
+    color: #dc2626;
+  }
+
+  .score-confirm-row {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .btn-score-apply {
+    border: none;
+    background: #1d4ed8;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 10px 8px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.32);
+  }
+
+  .btn-score-apply:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    box-shadow: none;
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .reset-zone {
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .btn-reset-all {
+    border: 1.5px solid #dc2626;
+    background: #ffffff;
+    color: #dc2626;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* 画面最下段タイトル（通常は見えない位置） */
+  .bottom-footer-title {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    padding-bottom: 6px;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 最上段タブ（4タブ構成：ゲーム進行／出 欠／対戦履歴／個人履歴＋全画面切替） -->
+  <div class="tab-bar-wrap">
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" id="tab-btn-game" onclick="switchTab('game')">ゲーム進行</button>
+      <button class="tab-btn" id="tab-btn-attendance" onclick="switchTab('attendance')">出 欠</button>
+      <button class="tab-btn" id="tab-btn-history" onclick="switchTab('history')">対戦履歴</button>
+      <button class="tab-btn" id="tab-btn-personal" onclick="switchTab('personal')">個人履歴</button>
+    </nav>
+    <button type="button" class="btn-fullscreen-top" id="btn-fullscreen-toggle" onclick="toggleAppFullscreen()">全画面</button>
+  </div>
+
+  <!-- ==================== タブ1：ゲーム進行 ==================== -->
+  <main id="view-game">
+    <!-- 1. 現在試合中＋タイマー（濃いめグリーン背景） -->
+    <section class="card" id="current-match-card">
+      <div class="card-header">
+        <div class="section-title">
+          <span id="current-match-title">現在試合中（開始前）</span>
+          <button class="btn-finish-match hidden" id="btn-current-finish" onclick="onFinishCurrentMatchClick()">試合終了</button>
+        </div>
+        <span class="badge" id="rule-short-badge">4G先取・セミアド</span>
+      </div>
+
+      <!-- 20分タイマー -->
+      <div class="timer-box" id="timer-box">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span style="font-size:10.5px;font-weight:800;color:#475569;">20分</span>
+          <span class="timer-display" id="timer-display">20:00</span>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-xs active-on" id="btn-timer-toggle" onclick="toggleTimer()">開始</button>
+          <button class="btn-xs" onclick="resetTimer(false)">戻す</button>
+          <button class="btn-xs active-on" id="btn-alarm-toggle" onclick="toggleAlarm()">音ON</button>
+          <button class="btn-xs" onclick="testAlarmSound()">試聴</button>
+        </div>
+      </div>
+
+      <div id="current-match-body">
+        <div style="text-align:center;padding:6px 4px;color:#1e293b;font-weight:700;font-size:12px;">
+          下の「開　始」を押すと第1試合が開始されます
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 第〇試合予定（薄いグリーン背景） -->
+    <section class="card" id="next-match-card">
+      <div class="card-header">
+        <div class="section-title">
+          <span id="next-match-title">第1試合予定</span>
+          <button class="btn-inline-start" id="btn-start-match" onclick="startNextMatch()">開　始</button>
+        </div>
+        <!-- 第〇試合予定の右側に配置する警告・通知バッジ -->
+        <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end;">
+          <span id="pairing-warning-box" class="inline-warn-pill hidden">「女ダブ」対「男ダブ」の組合せ</span>
+          <span id="header-cycle-notice" class="inline-notice-pill hidden"></span>
+        </div>
+      </div>
+
+      <!-- 次試合コート -->
+      <div id="next-match-body"></div>
+
+      <!-- 第〇試合予定 枠内の4ボタン -->
+      <div class="slot-actions-grid">
+        <button class="btn-slot-act" onclick="rerollWithinPair('next')">ペア内で再組合せ</button>
+        <button class="btn-slot-act" onclick="rerollOtherMembers('next')">別メンバーで組合せ</button>
+        <button class="btn-slot-act male-btn" onclick="generateForcedGenderMatch('next', 'M')">男ダブの組合せ</button>
+        <button class="btn-slot-act female-btn" onclick="generateForcedGenderMatch('next', 'F')">女ダブの組合せ</button>
+      </div>
+      <div id="next-notice-box" class="notice-banner hidden"></div>
+    </section>
+
+    <!-- 3. 次の次（第〇試合）予定（白背景） -->
+    <section class="card" id="next-next-match-card">
+      <div class="card-header">
+        <div class="section-title">
+          <span id="next-next-match-title">次の次（第2試合）予定</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end;">
+          <span id="next2-warning-box" class="inline-warn-pill hidden">「女ダブ」対「男ダブ」の組合せ</span>
+          <span id="next2-header-notice" class="inline-notice-pill hidden"></span>
+        </div>
+      </div>
+
+      <!-- 次の次コート -->
+      <div id="next-next-match-body"></div>
+
+      <!-- 次の次（第〇試合）予定 枠内の4ボタン -->
+      <div class="slot-actions-grid">
+        <button class="btn-slot-act" onclick="rerollWithinPair('nextNext')">ペア内で再組合せ</button>
+        <button class="btn-slot-act" onclick="rerollOtherMembers('nextNext')">別メンバーで組合せ</button>
+        <button class="btn-slot-act male-btn" onclick="generateForcedGenderMatch('nextNext', 'M')">男ダブの組合せ</button>
+        <button class="btn-slot-act female-btn" onclick="generateForcedGenderMatch('nextNext', 'F')">女ダブの組合せ</button>
+      </div>
+      <div id="next2-notice-box" class="notice-banner hidden"></div>
+    </section>
+
+    <!-- 1試合前に戻す / やりなおし（同じ外枠で囲む） -->
+    <div class="history-frame">
+      <button class="btn-hist" id="btn-undo" onclick="undoMatch()" disabled>1試合前に戻す</button>
+      <button class="btn-hist" id="btn-redo" onclick="redoMatch()" disabled>やりなおし</button>
+    </div>
+
+    <!-- 4. 待機中のメンバー（左右2列：男左・女右）＆参加人数 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="section-title">待機中のメンバー</div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <span style="font-size:10.5px;color:#64748b;">タップで本日終了</span>
+          <span class="badge badge-primary" id="active-count-badge">10名参加</span>
+        </div>
+      </div>
+      <div class="standby-cols">
+        <div class="standby-col-box">
+          <div class="standby-col-title">男性待機</div>
+          <div id="standby-male-list"></div>
+        </div>
+        <div class="standby-col-box">
+          <div class="standby-col-title">女性待機</div>
+          <div id="standby-female-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 本日終了したメンバー -->
+    <section class="card">
+      <div class="card-header" style="margin-bottom:4px;">
+        <div class="section-title" style="font-size:13px;">本日終了したメンバー</div>
+        <span style="font-size:10.5px;color:#64748b;">タップで復活</span>
+      </div>
+      <div class="finished-list" id="finished-member-list">
+        <span style="font-size:12px;color:#94a3b8;">なし</span>
+      </div>
+    </section>
+
+    <!-- 初期クリア（リセット） -->
+    <div class="reset-zone">
+      <button class="btn-reset-all" onclick="confirmResetAll()">初期クリア（リセット）</button>
+    </div>
+  </main>
+
+  <!-- ==================== タブ2：出 欠（出場回数・管理者機能を統合） ==================== -->
+  <main id="view-attendance" class="hidden">
+    <section class="card" style="padding:5px 6px;">
+      <div class="card-header" style="margin-bottom:4px;">
+        <div class="section-title">
+          <span>当日参加・出場一覧</span>
+          <span class="badge badge-primary" id="att-summary-badge">当日参加：10名</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;margin-left:auto;">
+          <button class="btn-xs" id="btn-admin-lock" onclick="handleAdminButtonClick()">管理者</button>
+          <button class="btn-xs" id="btn-clear-all-att" style="border-color:#dc2626;color:#dc2626;" onclick="confirmClearAllAttendance()">全員解除</button>
+        </div>
+      </div>
+      <div id="admin-unlocked-bar" class="admin-bar hidden">
+        <span>管理者モード解除中（編集可）</span>
+        <button class="btn-xs" onclick="promptChangeAdminPin()">4桁暗証番号変更</button>
+      </div>
+      <div id="attendance-list" style="border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;"></div>
+    </section>
+  </main>
+
+  <!-- ==================== タブ3：対戦履歴 ==================== -->
+  <main id="view-history" class="hidden">
+    <section class="card">
+      <div class="card-header">
+        <div class="section-title">試合の対戦記録</div>
+        <span style="font-size:10.5px;color:#64748b;">タップでスコア修正（<span style="color:#dc2626;font-weight:800;">赤:勝</span> / <span style="color:#2563eb;font-weight:800;">青:敗</span>）</span>
+      </div>
+      <div id="match-record-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="section-title">個人記録</div>
+        <span style="font-size:11px;font-weight:800;color:#334155;">【勝▶落▶直接対決】</span>
+      </div>
+      <div style="font-size:10.5px;color:#64748b;margin-bottom:4px;text-align:right;">※「順」列の数字タップで順位対象外を切替</div>
+      <div class="indiv-scroll-wrap" id="individual-record-wrap"></div>
+    </section>
+  </main>
+
+  <!-- ==================== タブ4：個人履歴（未対戦・対戦済一覧） ==================== -->
+  <main id="view-personal" class="hidden">
+    <section class="card">
+      <div class="card-header">
+        <div class="section-title">未対戦・対戦済 相手一覧</div>
+        <span style="font-size:10.5px;color:#64748b;">当日参加者間の対戦実績</span>
+      </div>
+      <div id="personal-unplayed-summary"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="section-title">個人別 対戦回数マトリクス</div>
+        <span style="font-size:10.5px;color:#64748b;"><span style="background:#fef9c3;padding:1px 4px;border-radius:3px;color:#b45309;font-weight:800;">未</span>＝未対戦 / 数字＝対戦回数</span>
+      </div>
+      <div class="indiv-scroll-wrap" id="personal-matrix-wrap"></div>
+    </section>
+  </main>
+
+  <!-- 画面最下段タイトル（通常は見えない位置へ配置） -->
+  <footer class="bottom-footer-title">Gem_Ver.12.4_テニス組合せ_2026/12/09</footer>
+</div>
+
+<!-- 下部・位置指定確認モーダル -->
+<div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+  <div class="bottom-dialog" onclick="event.stopPropagation()">
+    <div class="dialog-header-row">
+      <div class="dialog-title" id="modal-title">確認</div>
+      <div id="modal-header-extra"></div>
+    </div>
+    <div class="dialog-body" id="modal-body"></div>
+    <div id="modal-custom-area"></div>
+    <div class="dialog-actions" id="modal-actions">
+      <button class="btn-dlg-cancel" id="modal-cancel-btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn-dlg-ok" id="modal-ok-btn">確定する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * Gem_Ver.12.4_テニス組合せ_2026/12/09
+ * 単一HTML・外部ライブラリ不要・スマホ縦画面最適化
+ */
+
+const STORAGE_KEY = 'gem_ver12_4_tennis_rotation_261209_v1';
+
+// 登録メンバー14名マスタ（レベルは 1:普通 / 2:上級 の2段階：高橋・目黒のみ2上級）
+const INITIAL_MEMBERS = [
+  { id: 1,  name: '佐藤', gender: 'M', level: 1 },
+  { id: 2,  name: '小沢', gender: 'M', level: 1 },
+  { id: 3,  name: '星幸', gender: 'M', level: 1 },
+  { id: 4,  name: '高橋', gender: 'M', level: 2 },
+  { id: 5,  name: '目黒', gender: 'M', level: 2 },
+  { id: 6,  name: '穴沢', gender: 'M', level: 1 },
+  { id: 7,  name: '森山', gender: 'M', level: 1 },
+  { id: 8,  name: '関',   gender: 'F', level: 1 },
+  { id: 9,  name: '井上', gender: 'F', level: 1 },
+  { id: 10, name: '金原', gender: 'F', level: 1 },
+  { id: 11, name: '星ミ', gender: 'F', level: 1 },
+  { id: 12, name: '遠藤', gender: 'F', level: 1 },
+  { id: 13, name: '酒井', gender: 'F', level: 1 },
+  { id: 14, name: '吉田', gender: 'F', level: 1 }
+];
+
+// 初期参加10名と順番：①星幸(3)・②酒井(13)・③目黒(5)・④小沢(2)・⑤星ミ(11)・⑥森山(7)・⑦高橋(4)・⑧金原(10)・⑨関(8)・⑩遠藤(12)
+const INITIAL_ACTIVE_IDS = [3, 13, 5, 2, 11, 7, 4, 10, 8, 12];
+
+// 丸数字変換
+const CIRCLED_NUMS = ['','①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+function toCircled(n) {
+  return CIRCLED_NUMS[n] || `[${n}]`;
+}
+
+// アプリ状態
+let state = null;
+let activeTab = 'game';
+let adminUnlocked = false;
+let timerInterval = null;
+let modalConfirmCallback = null;
+let cycleResetTimeoutNext = null;
+let cycleResetTimeoutNext2 = null;
+
+// 一時アニメーション表示状態（0.3秒遅延演出用）
+let isCurrentCourtTransitioning = false;
+let isNextCourtTransitioning = false;
+let isNext2CourtTransitioning = false;
+
+// スコア選択用一時変数
+let pendingWinnerSide = null;
+let pendingWinnerGames = null;
+let pendingLoserGames = null;
+
+// Web Audio API サウンド合成
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playTone(freq, duration, type = 'sine', delay = 0, gainVal = 0.35) {
+  if (!state || !state.alarmEnabled) return;
+  try {
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.setValueAtTime(gainVal, now + Math.max(0.04, duration - 0.05));
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  } catch (e) {}
+}
+
+function playMidpointAlarm() {
+  for (let i = 0; i < 5; i++) {
+    playTone(1318.51, 0.11, 'square', i * 0.15, 0.28);
+  }
+  for (let j = 0; j < 4; j++) {
+    playTone(1567.98, 0.14, 'square', 0.95 + j * 0.22, 0.30);
+  }
+}
+
+function playEndAlarm() {
+  for (let i = 0; i < 4; i++) {
+    playTone(1046.50, 0.13, 'square', i * 0.17, 0.32);
+  }
+  playTone(1046.50, 2.20, 'square', 0.72, 0.35);
+}
+
+function playWomensVsMensWarning() {
+  playTone(880, 0.65, 'sine', 0, 0.34);
+}
+
+function playCycleCompleteTone() {
+  playTone(523.25, 0.24, 'triangle', 0, 0.32);
+}
+
+function testAlarmSound() {
+  ensureAudio();
+  if (!state.alarmEnabled) {
+    state.alarmEnabled = true;
+    saveState();
+    renderTimer();
+  }
+  playMidpointAlarm();
+}
+
+// 初期状態生成
+function createInitialState(keepPin = null, allUnattended = false, preservedAttendance = null) {
+  const members = INITIAL_MEMBERS.map(m => {
+    let isAttending = false;
+    let entryOrder = null;
+
+    if (preservedAttendance) {
+      const found = preservedAttendance.find(p => p.id === m.id);
+      if (found && found.attending) {
+        isAttending = true;
+        entryOrder = found.entryOrder;
+      }
+    } else if (!allUnattended) {
+      const idx = INITIAL_ACTIVE_IDS.indexOf(m.id);
+      if (idx !== -1) {
+        isAttending = true;
+        entryOrder = idx + 1;
+      }
+    }
+
+    return {
+      id: m.id,
+      name: m.name,
+      gender: m.gender,
+      level: m.level,
+      attending: isAttending,
+      entryOrder: entryOrder,
+      played: 0,
+      rested: 0,
+      restingNext: false,
+      priorityReturn: false,
+      finishedToday: false,
+      excludeFromRank: false
+    };
+  });
+
+  const newState = {
+    matchNumber: 0,
+    currentMatch: null,
+    nextMatch: null,
+    nextNextMatch: null,
+    nextPreferredGender: null,
+    nextNextPreferredGender: null,
+    pairCycleList: [],
+    pairCyclePos: 0,
+    pairCycleTaps: 0,
+    pairCycleList2: [],
+    pairCyclePos2: 0,
+    pairCycleTaps2: 0,
+    altRosterIndex: 0,
+    altRosterIndex2: 0,
+    cycleNotice: '',
+    headerNotice: '',
+    next2Notice: '',
+    next2HeaderNotice: '',
+    pastMatches: [],
+    undoSnapshot: null,
+    redoSnapshot: null,
+    lastFinishedInfo: null,
+    timerSeconds: 20 * 60,
+    timerRunning: false,
+    timerTargetEndTs: null,
+    alarm10Fired: false,
+    alarm15Fired: false,
+    alarm20Fired: false,
+    alarmEnabled: true,
+    adminPin: keepPin || '0000',
+    members
+  };
+
+  const active = members
+    .filter(m => m.attending)
+    .sort((a, b) => (a.entryOrder || 999) - (b.entryOrder || 999));
+
+  if (active.length >= 4) {
+    const firstFour = active.slice(0, 4);
+    newState.nextMatch = {
+      teamA: [firstFour[0].id, firstFour[1].id],
+      teamB: [firstFour[2].id, firstFour[3].id]
+    };
+  }
+
+  state = newState;
+  regenerateNextNextMatch();
+  return state;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.members) && parsed.members.length === 14) {
+        parsed.members.forEach(m => {
+          if (m.level > 2) m.level = 2;
+          if (m.level < 1) m.level = 1;
+          if (m.excludeFromRank === undefined) m.excludeFromRank = false;
+        });
+        if (!parsed.adminPin) parsed.adminPin = '0000';
+        if (parsed.nextPreferredGender === undefined) parsed.nextPreferredGender = null;
+        if (parsed.nextNextPreferredGender === undefined) parsed.nextNextPreferredGender = null;
+        if (parsed.headerNotice === undefined) parsed.headerNotice = '';
+        if (parsed.next2Notice === undefined) parsed.next2Notice = '';
+        if (parsed.next2HeaderNotice === undefined) parsed.next2HeaderNotice = '';
+        if (parsed.nextNextMatch === undefined) parsed.nextNextMatch = null;
+        if (Array.isArray(parsed.pastMatches)) {
+          parsed.pastMatches.forEach((pm, i) => {
+            if (pm.matchNo === undefined) pm.matchNo = i + 1;
+            if (pm.scoreA === undefined) pm.scoreA = null;
+            if (pm.scoreB === undefined) pm.scoreB = null;
+          });
+        }
+        state = parsed;
+        if (!state.nextNextMatch && state.nextMatch) {
+          regenerateNextNextMatch();
+        }
+
+        if (state.timerRunning && state.timerTargetEndTs) {
+          const remain = Math.max(0, Math.ceil((state.timerTargetEndTs - Date.now()) / 1000));
+          state.timerSeconds = remain;
+          if (remain === 0) {
+            state.timerRunning = false;
+            state.timerTargetEndTs = null;
+          } else {
+            startTimerLoop();
+          }
+        } else {
+          state.timerRunning = false;
+        }
+        return;
+      }
+    }
+  } catch (e) {}
+  state = createInitialState();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    saveState();
+  } else if (state && state.timerRunning && state.timerTargetEndTs) {
+    const remain = Math.max(0, Math.ceil((state.timerTargetEndTs - Date.now()) / 1000));
+    state.timerSeconds = remain;
+    if (remain === 0) {
+      state.timerRunning = false;
+      state.timerTargetEndTs = null;
+    }
+    renderTimer();
+  }
+});
+window.addEventListener('beforeunload', () => saveState());
+
+function getMember(id) {
+  return state.members.find(m => m.id === id);
+}
+
+function getActiveMembers() {
+  return state.members
+    .filter(m => m.attending && !m.finishedToday)
+    .sort((a, b) => (a.entryOrder || 999) - (b.entryOrder || 999));
+}
+
+function getPairType(ids) {
+  if (!ids || ids.length < 2) return '未定';
+  const m1 = getMember(ids[0]);
+  const m2 = getMember(ids[1]);
+  if (!m1 || !m2) return '未定';
+  if (m1.gender === 'M' && m2.gender === 'M') return '男ダブ';
+  if (m1.gender === 'F' && m2.gender === 'F') return '女ダブ';
+  return '混合';
+}
+
+function isWomensVsMens(teamA, teamB) {
+  const tA = getPairType(teamA);
+  const tB = getPairType(teamB);
+  return (tA === '女ダブ' && tB === '男ダブ') || (tA === '男ダブ' && tB === '女ダブ');
+}
+
+function getPastPairCounts(extraMatches = []) {
+  const map = new Map();
+  const list = [...(state?.pastMatches || []), ...extraMatches];
+  list.forEach(pm => {
+    if (pm && pm.teamA && pm.teamA.length === 2) {
+      const kA = pm.teamA.slice().sort((a, b) => a - b).join('-');
+      map.set(kA, (map.get(kA) || 0) + 1);
+    }
+    if (pm && pm.teamB && pm.teamB.length === 2) {
+      const kB = pm.teamB.slice().sort((a, b) => a - b).join('-');
+      map.set(kB, (map.get(kB) || 0) + 1);
+    }
+  });
+  return map;
+}
+
+function getPastOpponentCounts(extraMatches = []) {
+  const map = new Map();
+  const list = [...(state?.pastMatches || []), ...extraMatches];
+  list.forEach(pm => {
+    if (pm && pm.teamA && pm.teamB) {
+      pm.teamA.forEach(idA => {
+        pm.teamB.forEach(idB => {
+          const k = [idA, idB].sort((a, b) => a - b).join('-');
+          map.set(k, (map.get(k) || 0) + 1);
+        });
+      });
+    }
+  });
+  return map;
+}
+
+function isRoundThreeOrLaterMode() {
+  const active = getActiveMembers();
+  if (active.length === 0) return false;
+  return active.every(m => m.played >= 2);
+}
+
+function getRankedSplitsForFour(fourIds, isRound3Mode = false, extraMatches = []) {
+  const [a, b, c, d] = fourIds;
+  const rawSplits = [
+    { teamA: [a, b], teamB: [c, d] },
+    { teamA: [a, c], teamB: [b, d] },
+    { teamA: [a, d], teamB: [b, c] }
+  ];
+
+  const pairCounts = getPastPairCounts(extraMatches);
+  const oppCounts = getPastOpponentCounts(extraMatches);
+
+  const scored = rawSplits.map((sp, idx) => {
+    const tA = getPairType(sp.teamA);
+    const tB = getPairType(sp.teamB);
+    const keyA = sp.teamA.slice().sort((x, y) => x - y).join('-');
+    const keyB = sp.teamB.slice().sort((x, y) => x - y).join('-');
+    const countA = pairCounts.get(keyA) || 0;
+    const countB = pairCounts.get(keyB) || 0;
+    const newPairsCount = (countA === 0 ? 1 : 0) + (countB === 0 ? 1 : 0);
+
+    let oppRepeatCount = 0;
+    sp.teamA.forEach(id1 => {
+      sp.teamB.forEach(id2 => {
+        const ok = [id1, id2].sort((x, y) => x - y).join('-');
+        oppRepeatCount += (oppCounts.get(ok) || 0);
+      });
+    });
+
+    const hasLv2Pair = [sp.teamA, sp.teamB].some(pair => {
+      const p1 = getMember(pair[0]);
+      const p2 = getMember(pair[1]);
+      return p1 && p2 && p1.gender === 'M' && p1.level === 2 && p2.level === 2;
+    });
+
+    let tier = 99;
+    let subScore = 0;
+
+    if (tA === '混合' && tB === '混合') {
+      tier = 1;
+    } else if (((tA === '混合' && tB === '男ダブ') || (tA === '男ダブ' && tB === '混合')) && !hasLv2Pair) {
+      tier = 2;
+    } else if ((tA === '混合' && tB === '女ダブ') || (tA === '女ダブ' && tB === '混合')) {
+      tier = 3;
+    } else if (((tA === '混合' && tB === '男ダブ') || (tA === '男ダブ' && tB === '混合')) && hasLv2Pair) {
+      tier = 4;
+    } else if ((tA === '女ダブ' && tB === '男ダブ') || (tA === '男ダブ' && tB === '女ダブ')) {
+      tier = 5;
+    } else {
+      tier = 6;
+      if (hasLv2Pair) subScore -= 200;
+    }
+
+    if (isRound3Mode) {
+      subScore += newPairsCount * 1500;
+      subScore -= (countA + countB) * 350;
+      subScore -= oppRepeatCount * 80;
+    } else {
+      subScore -= (countA + countB) * 180;
+      subScore -= oppRepeatCount * 40;
+    }
+
+    const lvA = getMember(sp.teamA[0]).level + getMember(sp.teamA[1]).level;
+    const lvB = getMember(sp.teamB[0]).level + getMember(sp.teamB[1]).level;
+    subScore -= Math.abs(lvA - lvB) * 12;
+
+    return {
+      teamA: sp.teamA,
+      teamB: sp.teamB,
+      tier,
+      subScore,
+      newPairsCount,
+      idx
+    };
+  });
+
+  scored.sort((x, y) => {
+    if (isRound3Mode) {
+      if (y.newPairsCount !== x.newPairsCount) return y.newPairsCount - x.newPairsCount;
+    }
+    if (x.tier !== y.tier) return x.tier - y.tier;
+    if (x.subScore !== y.subScore) return y.subScore - x.subScore;
+    return x.idx - y.idx;
+  });
+
+  return scored.map(s => ({ teamA: s.teamA, teamB: s.teamB, tier: s.tier, newPairsCount: s.newPairsCount }));
+}
+
+function buildOptimalPairingFromFour(fourIds, isRound3Mode = false, extraMatches = []) {
+  const ranked = getRankedSplitsForFour(fourIds, isRound3Mode, extraMatches);
+  return ranked[0];
+}
+
+function generateCandidateMatches(excludeFourKey = null, isSimulatedNextNext = false) {
+  const rawActive = getActiveMembers();
+  if (rawActive.length < 4) return [];
+
+  let candidates = [];
+  let prefGender = state.nextPreferredGender;
+  let extraMatches = [];
+  let lastMatchRef = state.currentMatch || state.pastMatches[state.pastMatches.length - 1];
+
+  if (!isSimulatedNextNext) {
+    candidates = rawActive.filter(m => !m.restingNext);
+  } else {
+    const nextIds = state.nextMatch ? [...state.nextMatch.teamA, ...state.nextMatch.teamB] : [];
+    extraMatches = state.nextMatch ? [state.nextMatch] : [];
+    lastMatchRef = state.nextMatch || lastMatchRef;
+
+    if (state.nextMatch) {
+      const pTypeA = getPairType(state.nextMatch.teamA);
+      const pTypeB = getPairType(state.nextMatch.teamB);
+      if (pTypeA === '男ダブ' && pTypeB === '男ダブ') {
+        prefGender = 'F';
+      } else if (pTypeA === '女ダブ' && pTypeB === '女ダブ') {
+        prefGender = 'M';
+      } else {
+        prefGender = state.nextNextPreferredGender || null;
+      }
+    } else {
+      prefGender = state.nextNextPreferredGender || null;
+    }
+
+    candidates = rawActive.map(m => {
+      const inNext = nextIds.includes(m.id);
+      return {
+        ...m,
+        played: m.played + (inNext ? 1 : 0),
+        rested: m.rested + (inNext ? 0 : 1),
+        priorityReturn: inNext ? false : (m.restingNext ? true : m.priorityReturn),
+        restingNext: false
+      };
+    });
+  }
+
+  if (candidates.length < 4) return [];
+
+  const isRound3 = candidates.every(m => m.played >= 2);
+  const unplayedList = candidates
+    .filter(m => m.played === 0)
+    .sort((a, b) => (a.entryOrder || 999) - (b.entryOrder || 999));
+
+  if (unplayedList.length >= 4 && !prefGender) {
+    const firstFour = unplayedList.slice(0, 4);
+    const ids = firstFour.map(m => m.id);
+    const fourKey = ids.slice().sort((a, b) => a - b).join(',');
+    const pairing = {
+      teamA: [firstFour[0].id, firstFour[1].id],
+      teamB: [firstFour[2].id, firstFour[3].id]
+    };
+
+    const subCombos = generateStandardCombinations(candidates, isRound3, excludeFourKey, [], prefGender, extraMatches, lastMatchRef);
+    const filteredSub = subCombos.filter(c => c.fourKey !== fourKey);
+    return [{ ids, fourKey, score: 999999, pairing }, ...filteredSub];
+  }
+
+  if (unplayedList.length > 0 && unplayedList.length < 4 && !prefGender) {
+    const mandatoryIds = unplayedList.map(m => m.id);
+    const combosWithMandatory = generateStandardCombinations(candidates, false, excludeFourKey, mandatoryIds, prefGender, extraMatches, lastMatchRef);
+    if (combosWithMandatory.length > 0) {
+      return combosWithMandatory;
+    }
+  }
+
+  return generateStandardCombinations(candidates, isRound3, excludeFourKey, [], prefGender, extraMatches, lastMatchRef);
+}
+
+function generateStandardCombinations(candidates, isRound3, excludeFourKey = null, mandatoryIds = [], prefGender = null, extraMatches = [], lastMatchRef = null) {
+  const memberPriority = new Map();
+  candidates.forEach(m => {
+    let p = 0;
+    if (m.played === 0) p += 20000;
+    if (m.priorityReturn) p += 2500;
+    p -= m.played * 800;
+    p += m.rested * 220;
+    p -= (m.entryOrder || 99) * 0.1;
+    memberPriority.set(m.id, p);
+  });
+
+  const pairCounts = getPastPairCounts(extraMatches);
+  const combos = [];
+  const n = candidates.length;
+
+  for (let i = 0; i < n - 3; i++) {
+    for (let j = i + 1; j < n - 2; j++) {
+      for (let k = j + 1; k < n - 1; k++) {
+        for (let l = k + 1; l < n; l++) {
+          const four = [candidates[i], candidates[j], candidates[k], candidates[l]];
+          const ids = four.map(x => x.id);
+
+          if (mandatoryIds.length > 0 && !mandatoryIds.every(reqId => ids.includes(reqId))) {
+            continue;
+          }
+
+          const fourKey = ids.slice().sort((a, b) => a - b).join(',');
+          let score = four.reduce((acc, m) => acc + memberPriority.get(m.id), 0);
+
+          const mCount = four.filter(x => x.gender === 'M').length;
+          const fCount = 4 - mCount;
+
+          if (prefGender === 'M') {
+            score += mCount * 950;
+          } else if (prefGender === 'F') {
+            score += fCount * 950;
+          }
+
+          if (lastMatchRef) {
+            const lastIds = [...lastMatchRef.teamA, ...lastMatchRef.teamB].sort((a, b) => a - b).join(',');
+            if (lastIds === fourKey) score -= 600;
+          }
+
+          const bestSplit = buildOptimalPairingFromFour(ids, isRound3, extraMatches);
+
+          const tierBonusMap = {
+            1: 1200,
+            2: 900,
+            3: 750,
+            4: 550,
+            5: 200,
+            6: 50
+          };
+          score += (tierBonusMap[bestSplit.tier] || 0);
+
+          if (isRound3) {
+            const kA = bestSplit.teamA.slice().sort((a, b) => a - b).join('-');
+            const kB = bestSplit.teamB.slice().sort((a, b) => a - b).join('-');
+            if ((pairCounts.get(kA) || 0) === 0) score += 650;
+            if ((pairCounts.get(kB) || 0) === 0) score += 650;
+          }
+
+          combos.push({
+            ids,
+            fourKey,
+            score,
+            pairing: { teamA: bestSplit.teamA, teamB: bestSplit.teamB }
+          });
+        }
+      }
+    }
+  }
+
+  combos.sort((a, b) => b.score - a.score);
+
+  if (excludeFourKey && combos.length > 1) {
+    const filtered = combos.filter(c => c.fourKey !== excludeFourKey);
+    if (filtered.length > 0) return filtered;
+  }
+  return combos;
+}
+
+function resetPairCycleState(target = 'next') {
+  if (target === 'next') {
+    if (cycleResetTimeoutNext) {
+      clearTimeout(cycleResetTimeoutNext);
+      cycleResetTimeoutNext = null;
+    }
+    state.pairCycleList = [];
+    state.pairCyclePos = 0;
+    state.pairCycleTaps = 0;
+    state.cycleNotice = '';
+    state.headerNotice = '';
+  } else {
+    if (cycleResetTimeoutNext2) {
+      clearTimeout(cycleResetTimeoutNext2);
+      cycleResetTimeoutNext2 = null;
+    }
+    state.pairCycleList2 = [];
+    state.pairCyclePos2 = 0;
+    state.pairCycleTaps2 = 0;
+    state.next2Notice = '';
+    state.next2HeaderNotice = '';
+  }
+}
+
+function regenerateNextNextMatch() {
+  const combos2 = generateCandidateMatches(null, true);
+  if (combos2.length > 0) {
+    state.nextNextMatch = combos2[0].pairing;
+    state.altRosterIndex2 = 0;
+    resetPairCycleState('nextNext');
+  } else {
+    state.nextNextMatch = null;
+    resetPairCycleState('nextNext');
+  }
+}
+
+function regenerateNextMatch() {
+  const combos = generateCandidateMatches(null, false);
+  if (combos.length > 0) {
+    state.nextMatch = combos[0].pairing;
+    state.altRosterIndex = 0;
+    resetPairCycleState('next');
+  } else {
+    state.nextMatch = null;
+    resetPairCycleState('next');
+  }
+  regenerateNextNextMatch();
+}
+
+function getStandbyGenderDoublesNotice() {
+  if (!isRoundThreeOrLaterMode()) return '';
+  const active = getActiveMembers().filter(m => !m.restingNext);
+  const playingIds = state.currentMatch
+    ? [...state.currentMatch.teamA, ...state.currentMatch.teamB]
+    : [];
+  const waiting = active.filter(m => !playingIds.includes(m.id));
+  const waitM = waiting.filter(m => m.gender === 'M').length;
+  const waitF = waiting.filter(m => m.gender === 'F').length;
+
+  if (waitM >= 4 && waitF >= 4) {
+    return '＜「男ダブ」or「女ダブ」が設定できます＞';
+  } else if (waitM >= 4) {
+    return '＜「男ダブ」が設定できます＞';
+  } else if (waitF >= 4) {
+    return '＜「女ダブ」が設定できます＞';
+  }
+  return '';
+}
+
+function runWithCourtDelay({ current = false, next = false, nextNext = false }, actionFn) {
+  if (current) isCurrentCourtTransitioning = true;
+  if (next) isNextCourtTransitioning = true;
+  if (nextNext) isNext2CourtTransitioning = true;
+  renderGameTab();
+
+  setTimeout(() => {
+    actionFn();
+    isCurrentCourtTransitioning = false;
+    isNextCourtTransitioning = false;
+    isNext2CourtTransitioning = false;
+    saveState();
+    renderAll();
+  }, 300);
+}
+
+// ==================== ゲーム進行操作（next / nextNext 共通） ====================
+
+function rerollWithinPair(slot = 'next') {
+  const matchObj = slot === 'next' ? state.nextMatch : state.nextNextMatch;
+  if (!matchObj) return;
+  if (slot === 'next' && (cycleResetTimeoutNext || isNextCourtTransitioning)) return;
+  if (slot === 'nextNext' && (cycleResetTimeoutNext2 || isNext2CourtTransitioning)) return;
+
+  const ids = [...matchObj.teamA, ...matchObj.teamB];
+  if (ids.length < 4) return;
+
+  const currentKey = JSON.stringify([
+    matchObj.teamA.slice().sort(),
+    matchObj.teamB.slice().sort()
+  ].sort());
+
+  const cycleList = slot === 'next' ? state.pairCycleList : state.pairCycleList2;
+  const sortedFour = ids.slice().sort((a, b) => a - b).join(',');
+  const listFour = (cycleList && cycleList.length === 3)
+    ? [...cycleList[0].teamA, ...cycleList[0].teamB].sort((a, b) => a - b).join(',')
+    : '';
+
+  const isRound3 = isRoundThreeOrLaterMode();
+  const extraMatches = slot === 'nextNext' && state.nextMatch ? [state.nextMatch] : [];
+
+  if (sortedFour !== listFour) {
+    const ranked = getRankedSplitsForFour(ids, isRound3, extraMatches);
+    const foundIdx = ranked.findIndex(sp => {
+      const k = JSON.stringify([sp.teamA.slice().sort(), sp.teamB.slice().sort()].sort());
+      return k === currentKey;
+    });
+    if (slot === 'next') {
+      state.pairCycleList = ranked;
+      state.pairCyclePos = foundIdx >= 0 ? foundIdx : 0;
+      state.pairCycleTaps = 0;
+    } else {
+      state.pairCycleList2 = ranked;
+      state.pairCyclePos2 = foundIdx >= 0 ? foundIdx : 0;
+      state.pairCycleTaps2 = 0;
+    }
+  }
+
+  const curTaps = slot === 'next' ? (state.pairCycleTaps || 0) : (state.pairCycleTaps2 || 0);
+  const nextTapCount = curTaps + 1;
+
+  if (nextTapCount >= 3) {
+    if (slot === 'next') {
+      state.pairCycleTaps = 0;
+      state.headerNotice = '３タップで１巡しました。最初に戻します';
+      state.cycleNotice = '';
+    } else {
+      state.pairCycleTaps2 = 0;
+      state.next2HeaderNotice = '３タップで１巡しました。最初に戻します';
+      state.next2Notice = '';
+    }
+    playCycleCompleteTone();
+    saveState();
+    renderAll();
+
+    const timerId = setTimeout(() => {
+      if (slot === 'next') {
+        cycleResetTimeoutNext = null;
+        if (state.pairCycleList && state.pairCycleList.length > 0) {
+          state.pairCyclePos = 0;
+          state.nextMatch = {
+            teamA: [...state.pairCycleList[0].teamA],
+            teamB: [...state.pairCycleList[0].teamB]
+          };
+        }
+        state.headerNotice = '';
+        state.cycleNotice = '';
+        if (state.nextMatch && isWomensVsMens(state.nextMatch.teamA, state.nextMatch.teamB)) {
+          playWomensVsMensWarning();
+        }
+      } else {
+        cycleResetTimeoutNext2 = null;
+        if (state.pairCycleList2 && state.pairCycleList2.length > 0) {
+          state.pairCyclePos2 = 0;
+          state.nextNextMatch = {
+            teamA: [...state.pairCycleList2[0].teamA],
+            teamB: [...state.pairCycleList2[0].teamB]
+          };
+        }
+        state.next2HeaderNotice = '';
+        state.next2Notice = '';
+        if (state.nextNextMatch && isWomensVsMens(state.nextNextMatch.teamA, state.nextNextMatch.teamB)) {
+          playWomensVsMensWarning();
+        }
+      }
+      saveState();
+      renderAll();
+    }, 2000);
+
+    if (slot === 'next') cycleResetTimeoutNext = timerId;
+    else cycleResetTimeoutNext2 = timerId;
+    return;
+  }
+
+  runWithCourtDelay({ next: slot === 'next', nextNext: slot === 'nextNext' }, () => {
+    if (slot === 'next') {
+      state.pairCycleTaps = nextTapCount;
+      state.pairCyclePos = (state.pairCyclePos + 1) % 3;
+      state.nextMatch = {
+        teamA: [...state.pairCycleList[state.pairCyclePos].teamA],
+        teamB: [...state.pairCycleList[state.pairCyclePos].teamB]
+      };
+      state.headerNotice = '';
+      state.cycleNotice = '';
+      if (isWomensVsMens(state.nextMatch.teamA, state.nextMatch.teamB)) {
+        playWomensVsMensWarning();
+      }
+    } else {
+      state.pairCycleTaps2 = nextTapCount;
+      state.pairCyclePos2 = (state.pairCyclePos2 + 1) % 3;
+      state.nextNextMatch = {
+        teamA: [...state.pairCycleList2[state.pairCyclePos2].teamA],
+        teamB: [...state.pairCycleList2[state.pairCyclePos2].teamB]
+      };
+      state.next2HeaderNotice = '';
+      state.next2Notice = '';
+      if (isWomensVsMens(state.nextNextMatch.teamA, state.nextNextMatch.teamB)) {
+        playWomensVsMensWarning();
+      }
+    }
+  });
+}
+
+function rerollOtherMembers(slot = 'next') {
+  if (slot === 'next' && isNextCourtTransitioning) return;
+  if (slot === 'nextNext' && isNext2CourtTransitioning) return;
+
+  const isSim = slot === 'nextNext';
+  const targetMatch = isSim ? state.nextNextMatch : state.nextMatch;
+  const currentKey = targetMatch
+    ? [...targetMatch.teamA, ...targetMatch.teamB].sort((a, b) => a - b).join(',')
+    : null;
+
+  const allCombos = generateCandidateMatches(null, isSim);
+  if (allCombos.length === 0) return;
+
+  runWithCourtDelay({ next: slot === 'next', nextNext: true }, () => {
+    if (slot === 'next') {
+      if (allCombos.length === 1) {
+        state.nextMatch = allCombos[0].pairing;
+      } else {
+        state.altRosterIndex = ((state.altRosterIndex || 0) + 1) % Math.min(allCombos.length, 8);
+        let chosen = allCombos[state.altRosterIndex];
+        if (chosen.fourKey === currentKey && allCombos.length > 1) {
+          state.altRosterIndex = (state.altRosterIndex + 1) % Math.min(allCombos.length, 8);
+          chosen = allCombos[state.altRosterIndex];
+        }
+        state.nextMatch = chosen.pairing;
+      }
+      resetPairCycleState('next');
+      state.lastFinishedInfo = null;
+      if (isWomensVsMens(state.nextMatch.teamA, state.nextMatch.teamB)) {
+        playWomensVsMensWarning();
+      }
+      regenerateNextNextMatch();
+    } else {
+      if (allCombos.length === 1) {
+        state.nextNextMatch = allCombos[0].pairing;
+      } else {
+        state.altRosterIndex2 = ((state.altRosterIndex2 || 0) + 1) % Math.min(allCombos.length, 8);
+        let chosen = allCombos[state.altRosterIndex2];
+        if (chosen.fourKey === currentKey && allCombos.length > 1) {
+          state.altRosterIndex2 = (state.altRosterIndex2 + 1) % Math.min(allCombos.length, 8);
+          chosen = allCombos[state.altRosterIndex2];
+        }
+        state.nextNextMatch = chosen.pairing;
+      }
+      resetPairCycleState('nextNext');
+      if (isWomensVsMens(state.nextNextMatch.teamA, state.nextNextMatch.teamB)) {
+        playWomensVsMensWarning();
+      }
+    }
+  });
+}
+
+function generateForcedGenderMatch(slot = 'next', targetGender = 'M') {
+  if (slot === 'next' && isNextCourtTransitioning) return;
+  if (slot === 'nextNext' && isNext2CourtTransitioning) return;
+
+  const rawActive = getActiveMembers();
+  if (rawActive.length < 4) return;
+
+  const nextIds = (slot === 'nextNext' && state.nextMatch)
+    ? [...state.nextMatch.teamA, ...state.nextMatch.teamB]
+    : [];
+
+  const poolSource = slot === 'next'
+    ? rawActive.filter(m => !m.restingNext)
+    : rawActive.map(m => {
+        const inNext = nextIds.includes(m.id);
+        return {
+          ...m,
+          played: m.played + (inNext ? 1 : 0),
+          rested: m.rested + (inNext ? 0 : 1),
+          priorityReturn: inNext ? false : (m.restingNext ? true : m.priorityReturn)
+        };
+      });
+
+  if (poolSource.length < 4) return;
+
+  const sortByFairness = (arr) => {
+    return arr.slice().sort((a, b) => {
+      if (a.played !== b.played) return a.played - b.played;
+      if (b.priorityReturn !== a.priorityReturn) return b.priorityReturn ? 1 : -1;
+      if (b.rested !== a.rested) return b.rested - a.rested;
+      return (a.entryOrder || 99) - (b.entryOrder || 99);
+    });
+  };
+
+  const targetPool = sortByFairness(poolSource.filter(m => m.gender === targetGender));
+  const otherPool = sortByFairness(poolSource.filter(m => m.gender !== targetGender));
+
+  let selectedFour = [];
+  if (targetPool.length >= 4) {
+    selectedFour = targetPool.slice(0, 4);
+  } else {
+    selectedFour = [...targetPool, ...otherPool.slice(0, 4 - targetPool.length)];
+  }
+
+  if (selectedFour.length < 4) return;
+
+  const ids = selectedFour.map(m => m.id);
+  const splits = [
+    { teamA: [ids[0], ids[1]], teamB: [ids[2], ids[3]] },
+    { teamA: [ids[0], ids[2]], teamB: [ids[1], ids[3]] },
+    { teamA: [ids[0], ids[3]], teamB: [ids[1], ids[2]] }
+  ];
+
+  splits.sort((x, y) => {
+    const scoreSplit = (sp) => {
+      let s = 0;
+      [sp.teamA, sp.teamB].forEach(pair => {
+        const m1 = getMember(pair[0]);
+        const m2 = getMember(pair[1]);
+        if (m1.gender === targetGender && m2.gender === targetGender) s += 100;
+        if (m1.level === 2 && m2.level === 2) s -= 40;
+      });
+      const lvA = getMember(sp.teamA[0]).level + getMember(sp.teamA[1]).level;
+      const lvB = getMember(sp.teamB[0]).level + getMember(sp.teamB[1]).level;
+      s -= Math.abs(lvA - lvB) * 10;
+      return s;
+    };
+    return scoreSplit(y) - scoreSplit(x);
+  });
+
+  const chosenPairing = splits[0];
+  const label = targetGender === 'M' ? '男ダブ' : '女ダブ';
+  const nextLabel = targetGender === 'M' ? '女ダブ' : '男ダブ';
+
+  runWithCourtDelay({ next: slot === 'next', nextNext: true }, () => {
+    if (slot === 'next') {
+      state.nextMatch = chosenPairing;
+      state.nextPreferredGender = targetGender === 'M' ? 'F' : 'M';
+      resetPairCycleState('next');
+      state.headerNotice = `「${label}を作成（次は「${nextLabel}」を優先）」`;
+      state.cycleNotice = targetPool.length < 4
+        ? `※${label}が${targetPool.length}名のため他メンバーを補充しました`
+        : '';
+      if (isWomensVsMens(state.nextMatch.teamA, state.nextMatch.teamB)) {
+        playWomensVsMensWarning();
+      }
+      regenerateNextNextMatch();
+    } else {
+      state.nextNextMatch = chosenPairing;
+      state.nextNextPreferredGender = targetGender === 'M' ? 'F' : 'M';
+      resetPairCycleState('nextNext');
+      state.next2HeaderNotice = `「${label}を作成（次は「${nextLabel}」を優先）」`;
+      state.next2Notice = targetPool.length < 4
+        ? `※${label}が${targetPool.length}名のため他メンバーを補充しました`
+        : '';
+      if (isWomensVsMens(state.nextNextMatch.teamA, state.nextNextMatch.teamB)) {
+        playWomensVsMensWarning();
+      }
+    }
+  });
+}
+
+function onFinishCurrentMatchClick() {
+  if (!state.currentMatch) return;
+  if (state.timerRunning) {
+    state.timerRunning = false;
+    state.timerTargetEndTs = null;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    saveState();
+    renderTimer();
+  }
+
+  const nextNo = state.matchNumber + 1;
+  openBottomConfirm({
+    title: '次試合組合せは決定していますか？',
+    body: `OKを押すと、スコアを記録し、第${nextNo}試合を開始します。`,
+    customHtml: `
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:6px;margin-top:4px;">
+        <button type="button" class="btn-dlg-cancel" onclick="proceedScoreOnly()">未設定</button>
+        <button type="button" class="btn-dlg-ok primary" onclick="proceedScoreAndStartNext()">OK（スコア記録→次試合開始）</button>
+      </div>
+    `,
+    hideAllDefaultActions: true,
+    alignMode: 'under-next'
+  });
+}
+
+function proceedScoreOnly() {
+  closeModal();
+  promptScoreForMatch(state.matchNumber, false);
+}
+
+function proceedScoreAndStartNext() {
+  closeModal();
+  promptScoreForMatch(state.matchNumber, true);
+}
+
+function startNextMatch() {
+  if (!state.nextMatch) return;
+  const playingIds = [...state.nextMatch.teamA, ...state.nextMatch.teamB];
+  if (playingIds.length < 4) return;
+
+  if (state.currentMatch && state.matchNumber >= 1) {
+    const curRec = state.pastMatches.find(pm => pm.matchNo === state.matchNumber);
+    if (curRec && (curRec.scoreA === null || curRec.scoreB === null)) {
+      if (state.timerRunning) {
+        state.timerRunning = false;
+        state.timerTargetEndTs = null;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        renderTimer();
+      }
+      promptScoreForMatch(state.matchNumber, true);
+      return;
+    }
+  }
+
+  executeStartNextMatch();
+}
+
+function executeStartNextMatch() {
+  if (!state.nextMatch) return;
+  const playingIds = [...state.nextMatch.teamA, ...state.nextMatch.teamB];
+  if (playingIds.length < 4) return;
+
+  runWithCourtDelay({ current: true, next: true, nextNext: true }, () => {
+    state.undoSnapshot = createSnapshot();
+    state.redoSnapshot = null;
+    state.lastFinishedInfo = null;
+
+    const startingMatch = {
+      teamA: [...state.nextMatch.teamA],
+      teamB: [...state.nextMatch.teamB]
+    };
+
+    const preservedNextNext = state.nextNextMatch
+      ? { teamA: [...state.nextNextMatch.teamA], teamB: [...state.nextNextMatch.teamB] }
+      : null;
+
+    const pTypeA = getPairType(startingMatch.teamA);
+    const pTypeB = getPairType(startingMatch.teamB);
+    if (pTypeA === '男ダブ' && pTypeB === '男ダブ') {
+      state.nextPreferredGender = 'F';
+    } else if (pTypeA === '女ダブ' && pTypeB === '女ダブ') {
+      state.nextPreferredGender = 'M';
+    } else {
+      state.nextPreferredGender = state.nextNextPreferredGender || null;
+    }
+    state.nextNextPreferredGender = null;
+
+    state.matchNumber += 1;
+    state.currentMatch = {
+      matchNo: state.matchNumber,
+      teamA: startingMatch.teamA,
+      teamB: startingMatch.teamB
+    };
+
+    state.pastMatches.push({
+      matchNo: state.matchNumber,
+      teamA: [...startingMatch.teamA],
+      teamB: [...startingMatch.teamB],
+      scoreA: null,
+      scoreB: null
+    });
+
+    state.members.forEach(m => {
+      if (!m.attending || m.finishedToday) return;
+      if (playingIds.includes(m.id)) {
+        m.played += 1;
+        m.priorityReturn = false;
+        m.restingNext = false;
+      } else {
+        m.rested += 1;
+        if (m.restingNext) {
+          m.restingNext = false;
+          m.priorityReturn = true;
+        }
+      }
+    });
+
+    resetTimer(true);
+
+    if (preservedNextNext) {
+      state.nextMatch = preservedNextNext;
+      state.altRosterIndex = 0;
+      resetPairCycleState('next');
+      regenerateNextNextMatch();
+    } else {
+      regenerateNextMatch();
+    }
+  });
+}
+
+// ==================== スコア入力モーダル ====================
+
+function buildScoreButtonsUnderWinner(side) {
+  if (pendingWinnerSide !== side) return '';
+  const presets = [
+    [4, 0],
+    [4, 1],
+    [4, 2],
+    [4, 3]
+  ];
+  return `
+    <div class="score-list-under-winner">
+      ${presets.map(([w, l]) => {
+        const isSel = (pendingWinnerGames === w && pendingLoserGames === l) ? 'selected' : '';
+        return `
+          <button type="button" class="btn-score-row ${isSel}" onclick="selectWinnerScore(${w}, ${l})">
+            ${w} － ${l}
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function promptScoreForMatch(matchNo, proceedAfterSave = false) {
+  const rec = state.pastMatches.find(pm => pm.matchNo === matchNo);
+  if (!rec) return;
+
+  pendingWinnerSide = null;
+  pendingWinnerGames = null;
+  pendingLoserGames = null;
+
+  if (rec.scoreA !== null && rec.scoreB !== null) {
+    if (rec.scoreA > rec.scoreB) {
+      pendingWinnerSide = 'A';
+      pendingWinnerGames = rec.scoreA;
+      pendingLoserGames = rec.scoreB;
+    } else if (rec.scoreB > rec.scoreA) {
+      pendingWinnerSide = 'B';
+      pendingWinnerGames = rec.scoreB;
+      pendingLoserGames = rec.scoreA;
+    }
+  }
+
+  const formatPairLarge = (ids) => {
+    return ids.map(id => {
+      const m = getMember(id);
+      if (!m) return '';
+      const cls = m.gender === 'F' ? 'winner-name-f' : 'winner-name-m';
+      return `<span class="${cls}">${m.name}</span>`;
+    }).join('・');
+  };
+
+  const pairAHtml = formatPairLarge(rec.teamA);
+  const pairBHtml = formatPairLarge(rec.teamB);
+
+  const headerExtraHtml = proceedAfterSave
+    ? `<button type="button" class="btn-skip-header" onclick="skipScoreAndProceed()">スコア未入力で次試合へ進む</button>`
+    : '';
+
+  const canApply = (pendingWinnerSide !== null && pendingWinnerGames !== null && pendingLoserGames !== null);
+
+  const customHtml = `
+    <div class="winner-columns-grid">
+      <div class="winner-side-col">
+        <button type="button" id="btn-win-side-A" class="btn-winner-pair ${pendingWinnerSide === 'A' ? 'selected' : ''}" onclick="selectWinnerSide('A')">
+          ${pairAHtml}
+        </button>
+        <div id="score-slot-A">${buildScoreButtonsUnderWinner('A')}</div>
+      </div>
+      <div class="winner-vs-center">対</div>
+      <div class="winner-side-col">
+        <button type="button" id="btn-win-side-B" class="btn-winner-pair ${pendingWinnerSide === 'B' ? 'selected' : ''}" onclick="selectWinnerSide('B')">
+          ${pairBHtml}
+        </button>
+        <div id="score-slot-B">${buildScoreButtonsUnderWinner('B')}</div>
+      </div>
+    </div>
+    <div class="score-confirm-row">
+      <button type="button" class="btn-dlg-cancel" onclick="closeModal()">キャンセル</button>
+      <button type="button" class="btn-score-apply" id="btn-apply-score" ${canApply ? '' : 'disabled'} onclick="applySelectedScore(${matchNo}, ${proceedAfterSave})">　入 力 反 映　</button>
+    </div>
+  `;
+
+  openBottomConfirm({
+    title: `第${matchNo}試合 スコア記録`,
+    headerExtraHtml,
+    body: '<strong>【勝者を選択】</strong> 勝ったペアをタップすると下にスコアが表示されます：',
+    customHtml,
+    hideAllDefaultActions: true
+  });
+}
+
+function selectWinnerSide(side) {
+  pendingWinnerSide = side;
+  const btnA = document.getElementById('btn-win-side-A');
+  const btnB = document.getElementById('btn-win-side-B');
+  if (btnA) btnA.classList.toggle('selected', side === 'A');
+  if (btnB) btnB.classList.toggle('selected', side === 'B');
+
+  const slotA = document.getElementById('score-slot-A');
+  const slotB = document.getElementById('score-slot-B');
+  if (slotA) slotA.innerHTML = buildScoreButtonsUnderWinner('A');
+  if (slotB) slotB.innerHTML = buildScoreButtonsUnderWinner('B');
+
+  const applyBtn = document.getElementById('btn-apply-score');
+  if (applyBtn) {
+    applyBtn.disabled = !(pendingWinnerSide !== null && pendingWinnerGames !== null && pendingLoserGames !== null);
+  }
+}
+
+function selectWinnerScore(wGames, lGames) {
+  if (!pendingWinnerSide) return;
+  pendingWinnerGames = wGames;
+  pendingLoserGames = lGames;
+
+  const slotA = document.getElementById('score-slot-A');
+  const slotB = document.getElementById('score-slot-B');
+  if (slotA) slotA.innerHTML = buildScoreButtonsUnderWinner('A');
+  if (slotB) slotB.innerHTML = buildScoreButtonsUnderWinner('B');
+
+  const applyBtn = document.getElementById('btn-apply-score');
+  if (applyBtn) applyBtn.disabled = false;
+}
+
+function applySelectedScore(matchNo, proceedAfterSave) {
+  if (!pendingWinnerSide || pendingWinnerGames === null || pendingLoserGames === null) return;
+  const rec = state.pastMatches.find(pm => pm.matchNo === matchNo);
+  if (rec) {
+    if (pendingWinnerSide === 'A') {
+      rec.scoreA = pendingWinnerGames;
+      rec.scoreB = pendingLoserGames;
+    } else {
+      rec.scoreA = pendingLoserGames;
+      rec.scoreB = pendingWinnerGames;
+    }
+  }
+  closeModal();
+  saveState();
+  renderAll();
+  if (proceedAfterSave) {
+    executeStartNextMatch();
+  }
+}
+
+function skipScoreAndProceed() {
+  closeModal();
+  executeStartNextMatch();
+}
+
+function createSnapshot() {
+  return JSON.parse(JSON.stringify({
+    matchNumber: state.matchNumber,
+    currentMatch: state.currentMatch,
+    nextMatch: state.nextMatch,
+    nextNextMatch: state.nextNextMatch,
+    nextPreferredGender: state.nextPreferredGender,
+    nextNextPreferredGender: state.nextNextPreferredGender,
+    pastMatches: state.pastMatches,
+    members: state.members
+  }));
+}
+
+function applySnapshot(snap) {
+  state.matchNumber = snap.matchNumber;
+  state.currentMatch = snap.currentMatch;
+  state.nextMatch = snap.nextMatch;
+  state.nextNextMatch = snap.nextNextMatch || null;
+  state.nextPreferredGender = snap.nextPreferredGender || null;
+  state.nextNextPreferredGender = snap.nextNextPreferredGender || null;
+  state.pastMatches = snap.pastMatches;
+  state.members = snap.members;
+  resetPairCycleState('next');
+  resetPairCycleState('nextNext');
+  state.lastFinishedInfo = null;
+}
+
+function undoMatch() {
+  if (!state.undoSnapshot || isCurrentCourtTransitioning || isNextCourtTransitioning || isNext2CourtTransitioning) return;
+  runWithCourtDelay({ current: true, next: true, nextNext: true }, () => {
+    state.redoSnapshot = createSnapshot();
+    applySnapshot(state.undoSnapshot);
+    state.undoSnapshot = null;
+  });
+}
+
+function redoMatch() {
+  if (!state.redoSnapshot || isCurrentCourtTransitioning || isNextCourtTransitioning || isNext2CourtTransitioning) return;
+  runWithCourtDelay({ current: true, next: true, nextNext: true }, () => {
+    state.undoSnapshot = createSnapshot();
+    applySnapshot(state.redoSnapshot);
+    state.redoSnapshot = null;
+  });
+}
+
+// ==================== モーダル操作 ====================
+
+function openBottomConfirm({ title, headerExtraHtml = '', body, okText = '確定する', okPrimary = false, customHtml = '', hideDefaultActions = false, hideAllDefaultActions = false, alignMode = 'bottom', onConfirm }) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-header-extra').innerHTML = headerExtraHtml;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-custom-area').innerHTML = customHtml;
+
+  const backdropEl = document.getElementById('modal-backdrop');
+  backdropEl.classList.remove('top-aligned', 'under-next-aligned');
+  if (alignMode === 'top') backdropEl.classList.add('top-aligned');
+  if (alignMode === 'under-next') backdropEl.classList.add('under-next-aligned');
+
+  const actionsEl = document.getElementById('modal-actions');
+  const okBtn = document.getElementById('modal-ok-btn');
+
+  if (hideAllDefaultActions) {
+    actionsEl.classList.add('hidden');
+  } else if (hideDefaultActions) {
+    actionsEl.classList.remove('hidden');
+    actionsEl.style.gridTemplateColumns = '1fr';
+    okBtn.classList.add('hidden');
+  } else {
+    actionsEl.classList.remove('hidden');
+    actionsEl.style.gridTemplateColumns = '1fr 1fr';
+    okBtn.classList.remove('hidden');
+    okBtn.textContent = okText;
+    okBtn.className = 'btn-dlg-ok' + (okPrimary ? ' primary' : '');
+    modalConfirmCallback = onConfirm;
+    okBtn.onclick = () => {
+      const cb = modalConfirmCallback;
+      closeModal();
+      if (cb) cb();
+    };
+  }
+
+  backdropEl.classList.remove('hidden');
+}
+
+function closeModal() {
+  const backdropEl = document.getElementById('modal-backdrop');
+  backdropEl.classList.add('hidden');
+  backdropEl.classList.remove('top-aligned', 'under-next-aligned');
+  modalConfirmCallback = null;
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target.id === 'modal-backdrop') closeModal();
+}
+
+function promptSlotRest(slot, memberId) {
+  const m = getMember(memberId);
+  const targetMatch = slot === 'next' ? state.nextMatch : state.nextNextMatch;
+  if (!m || !targetMatch) return;
+
+  const slotIds = [...targetMatch.teamA, ...targetMatch.teamB];
+  const currentPlayingIds = state.currentMatch
+    ? [...state.currentMatch.teamA, ...state.currentMatch.teamB]
+    : [];
+
+  const swapCandidates = getActiveMembers().filter(x => !slotIds.includes(x.id));
+  const autoRestAvailable = (slot === 'next') && (getActiveMembers().filter(x => !x.restingNext).length > 4);
+
+  if (!autoRestAvailable && swapCandidates.length === 0) {
+    openBottomConfirm({
+      title: '交代・休み不可',
+      body: '交代できる待機メンバーがいません。',
+      hideDefaultActions: true
+    });
+    return;
+  }
+
+  let customHtml = '';
+
+  if (autoRestAvailable) {
+    customHtml += `
+      <div class="sub-choice-box">
+        <div class="sub-choice-title">① 1回休み（自動で次候補と交代）</div>
+        <button class="btn-dlg-ok primary" style="width:100%;padding:8px;" onclick="executeAutoRest(${memberId})">
+          ${m.name} を1回休みにする（次試合で優先復帰）
+        </button>
+      </div>
+    `;
+  }
+
+  if (swapCandidates.length > 0) {
+    let candBtns = swapCandidates.map(w => {
+      const fCls = w.gender === 'F' ? 'female' : '';
+      const inCourtTag = currentPlayingIds.includes(w.id) ? '<span style="font-size:10px;color:#1d4ed8;">[試合中]</span>' : '';
+      return `
+        <button class="ret-cand-btn" onclick="executeManualSwapSlot('${slot}', ${memberId}, ${w.id})">
+          <span>${toCircled(w.entryOrder)}</span>
+          <span class="p-name ${fCls}" style="width:auto;">${w.name}</span>
+          <span style="font-size:10.5px;color:#475569;">出${w.played} 休${w.rested}</span>
+          ${inCourtTag}
+        </button>
+      `;
+    }).join('');
+
+    customHtml += `
+      <div class="sub-choice-box" style="margin-bottom:4px;">
+        <div class="sub-choice-title">${autoRestAvailable ? '② ' : ''}待機メンバーを指定して手動交代</div>
+        <div class="ret-candidates">${candBtns}</div>
+      </div>
+    `;
+  }
+
+  openBottomConfirm({
+    title: `${m.name} の休み・メンバー交代`,
+    body: '操作方法を選択してください：',
+    customHtml,
+    hideDefaultActions: true
+  });
+}
+
+function executeAutoRest(memberId) {
+  closeModal();
+  const m = getMember(memberId);
+  if (!m) return;
+  m.restingNext = true;
+  regenerateNextMatch();
+  saveState();
+  renderAll();
+}
+
+function executeManualSwapSlot(slot, outId, inId) {
+  closeModal();
+  const targetMatch = slot === 'next' ? state.nextMatch : state.nextNextMatch;
+  if (!targetMatch) return;
+
+  const inM = getMember(inId);
+  if (inM && slot === 'next') {
+    inM.restingNext = false;
+  }
+  targetMatch.teamA = targetMatch.teamA.map(id => (id === outId ? inId : id));
+  targetMatch.teamB = targetMatch.teamB.map(id => (id === outId ? inId : id));
+  resetPairCycleState(slot);
+
+  if (isWomensVsMens(targetMatch.teamA, targetMatch.teamB)) {
+    playWomensVsMensWarning();
+  }
+
+  if (slot === 'next') {
+    regenerateNextNextMatch();
+  }
+
+  saveState();
+  renderAll();
+}
+
+function promptMemberFinishToday(memberId) {
+  const m = getMember(memberId);
+  if (!m) return;
+  openBottomConfirm({
+    title: '本日終了の確認',
+    body: `<strong>${m.name}</strong> を「本日終了」として参加メンバーから外しますか？`,
+    okText: '本日終了にする',
+    okPrimary: false,
+    onConfirm: () => {
+      let slotRecord = null;
+      if (state.nextMatch) {
+        const idxA = state.nextMatch.teamA.indexOf(memberId);
+        const idxB = state.nextMatch.teamB.indexOf(memberId);
+        if (idxA !== -1 || idxB !== -1) {
+          slotRecord = { memberId, matchNo: state.matchNumber + 1, prevTeamA: [...state.nextMatch.teamA], prevTeamB: [...state.nextMatch.teamB] };
+        }
+      }
+
+      m.finishedToday = true;
+      m.restingNext = false;
+      m.priorityReturn = false;
+      m.attending = false;
+      m.entryOrder = null;
+      resequenceEntryOrders();
+
+      regenerateNextMatch();
+      state.lastFinishedInfo = slotRecord;
+
+      saveState();
+      renderAll();
+    }
+  });
+}
+
+function onStandbyMemberClick(memberId) {
+  const m = getMember(memberId);
+  if (!m) return;
+
+  if (m.restingNext) {
+    openBottomConfirm({
+      title: `${m.name}（1回休み中）の操作`,
+      body: '「1回休み」を解除するか、「本日終了」にするか選択してください：',
+      customHtml: `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;">
+          <button type="button" class="btn-dlg-ok primary" onclick="executeCancelRest(${memberId})">1回休みを解除</button>
+          <button type="button" class="btn-dlg-ok" onclick="closeModal();promptMemberFinishToday(${memberId})">本日終了にする</button>
+        </div>
+      `,
+      hideDefaultActions: true
+    });
+    return;
+  }
+
+  promptMemberFinishToday(memberId);
+}
+
+function executeCancelRest(memberId) {
+  closeModal();
+  const m = getMember(memberId);
+  if (!m || !m.restingNext) return;
+  m.restingNext = false;
+  regenerateNextMatch();
+  saveState();
+  renderAll();
+}
+
+function promptRestoreFinished(memberId) {
+  const m = getMember(memberId);
+  if (!m || !m.finishedToday) return;
+
+  const isSamePreStartMatch =
+    state.lastFinishedInfo &&
+    state.lastFinishedInfo.memberId === memberId &&
+    state.lastFinishedInfo.matchNo === state.matchNumber + 1 &&
+    state.nextMatch;
+
+  const desc = isSamePreStartMatch
+    ? `<strong>${m.name}</strong> を復活させ、開始前の「第${state.matchNumber + 1}試合予定」のメンバーに戻しますか？`
+    : `<strong>${m.name}</strong> を復活させ、「待機中のメンバー」に戻しますか？`;
+
+  openBottomConfirm({
+    title: '参加復活の確認',
+    body: desc,
+    okText: '復活させる',
+    okPrimary: true,
+    onConfirm: () => {
+      m.finishedToday = false;
+      m.attending = true;
+      const maxOrd = state.members.reduce((max, x) => Math.max(max, x.entryOrder || 0), 0);
+      m.entryOrder = maxOrd + 1;
+      resequenceEntryOrders();
+
+      if (isSamePreStartMatch) {
+        state.nextMatch = {
+          teamA: [...state.lastFinishedInfo.prevTeamA],
+          teamB: [...state.lastFinishedInfo.prevTeamB]
+        };
+        resetPairCycleState('next');
+        regenerateNextNextMatch();
+      } else if (!state.nextMatch) {
+        regenerateNextMatch();
+      }
+
+      state.lastFinishedInfo = null;
+      saveState();
+      renderAll();
+    }
+  });
+}
+
+function promptRetireSub(outMemberId) {
+  if (!state.currentMatch) return;
+  const outM = getMember(outMemberId);
+  if (!outM) return;
+
+  const playingIds = [...state.currentMatch.teamA, ...state.currentMatch.teamB];
+  const waiting = getActiveMembers().filter(m => !playingIds.includes(m.id));
+
+  if (waiting.length === 0) {
+    openBottomConfirm({
+      title: 'Ret（交代）不可',
+      body: '交代できる待機メンバーがいません。',
+      hideDefaultActions: true
+    });
+    return;
+  }
+
+  let btnsHtml = '<div class="ret-candidates">';
+  waiting.forEach(w => {
+    const fCls = w.gender === 'F' ? 'female' : '';
+    btnsHtml += `
+      <button class="ret-cand-btn" onclick="executeRetireSub(${outMemberId}, ${w.id})">
+        <span>${toCircled(w.entryOrder)}</span>
+        <span class="p-name ${fCls}" style="width:auto;">${w.name}</span>
+        <span style="font-size:10.5px;color:#475569;">出${w.played} 休${w.rested}</span>
+      </button>
+    `;
+  });
+  btnsHtml += '</div>';
+
+  openBottomConfirm({
+    title: `Ret交代：${outM.name} に代わるメンバーを選択`,
+    body: '交代でコートに入る待機メンバーをタップしてください：',
+    customHtml: btnsHtml,
+    hideDefaultActions: true
+  });
+}
+
+function executeRetireSub(outId, inId) {
+  closeModal();
+  if (!state.currentMatch) return;
+
+  state.currentMatch.teamA = state.currentMatch.teamA.map(id => (id === outId ? inId : id));
+  state.currentMatch.teamB = state.currentMatch.teamB.map(id => (id === outId ? inId : id));
+
+  const curRec = state.pastMatches.find(pm => pm.matchNo === state.currentMatch.matchNo);
+  if (curRec) {
+    curRec.teamA = [...state.currentMatch.teamA];
+    curRec.teamB = [...state.currentMatch.teamB];
+  }
+
+  const outM = getMember(outId);
+  const inM = getMember(inId);
+  if (outM && outM.played > 0) outM.played -= 1;
+  if (inM) {
+    inM.played += 1;
+    if (inM.rested > 0) inM.rested -= 1;
+    inM.restingNext = false;
+    inM.priorityReturn = false;
+  }
+
+  if (state.nextMatch) {
+    const nextIds = [...state.nextMatch.teamA, ...state.nextMatch.teamB];
+    if (nextIds.includes(inId)) {
+      regenerateNextMatch();
+    }
+  }
+
+  saveState();
+  renderAll();
+}
+
+function performFullReset(allUnattended = false, preserveAttendance = false) {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  if (cycleResetTimeoutNext) {
+    clearTimeout(cycleResetTimeoutNext);
+    cycleResetTimeoutNext = null;
+  }
+  if (cycleResetTimeoutNext2) {
+    clearTimeout(cycleResetTimeoutNext2);
+    cycleResetTimeoutNext2 = null;
+  }
+  const savedPin = state.adminPin || '0000';
+  const currentAttendance = preserveAttendance
+    ? state.members.map(m => ({ id: m.id, attending: m.attending, entryOrder: m.entryOrder }))
+    : null;
+
+  state = createInitialState(savedPin, allUnattended, currentAttendance);
+  saveState();
+  renderAll();
+}
+
+function confirmResetAll() {
+  openBottomConfirm({
+    title: '初期クリア（リセット）の確認',
+    body: '｛出 欠｝タブの参加メンバー・順番はそのまま維持し、試合進行・タイマー・出場回数・対戦履歴を初期状態に戻しますか？',
+    okText: 'リセットする',
+    okPrimary: false,
+    onConfirm: () => {
+      performFullReset(false, true);
+    }
+  });
+}
+
+// ==================== タイマー制御 ====================
+
+function toggleTimer() {
+  ensureAudio();
+  state.timerRunning = !state.timerRunning;
+  if (state.timerRunning) {
+    state.timerTargetEndTs = Date.now() + state.timerSeconds * 1000;
+    startTimerLoop();
+  } else {
+    state.timerTargetEndTs = null;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+  saveState();
+  renderTimer();
+}
+
+function resetTimer(autoStart = false) {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  state.timerSeconds = 20 * 60;
+  state.alarm10Fired = false;
+  state.alarm15Fired = false;
+  state.alarm20Fired = false;
+  state.timerRunning = autoStart;
+  state.timerTargetEndTs = autoStart ? Date.now() + 20 * 60 * 1000 : null;
+  if (autoStart) {
+    ensureAudio();
+    startTimerLoop();
+  }
+  saveState();
+  renderTimer();
+}
+
+function toggleAlarm() {
+  ensureAudio();
+  state.alarmEnabled = !state.alarmEnabled;
+  saveState();
+  renderTimer();
+}
+
+function startTimerLoop() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (!state.timerRunning) return;
+    const remain = state.timerTargetEndTs
+      ? Math.max(0, Math.ceil((state.timerTargetEndTs - Date.now()) / 1000))
+      : Math.max(0, state.timerSeconds - 1);
+
+    state.timerSeconds = remain;
+
+    if (state.timerSeconds <= 10 * 60 && state.timerSeconds > 5 * 60 && !state.alarm10Fired) {
+      state.alarm10Fired = true;
+      playMidpointAlarm();
+    }
+    if (state.timerSeconds <= 5 * 60 && state.timerSeconds > 0 && !state.alarm15Fired) {
+      state.alarm15Fired = true;
+      playMidpointAlarm();
+    }
+    if (state.timerSeconds === 0 && !state.alarm20Fired) {
+      state.alarm20Fired = true;
+      state.timerRunning = false;
+      state.timerTargetEndTs = null;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      playEndAlarm();
+    }
+
+    saveState();
+    renderTimer();
+  }, 500);
+}
+
+// ==================== 出欠タブ操作 ====================
+
+function resequenceEntryOrders() {
+  const checked = state.members
+    .filter(m => m.attending)
+    .sort((a, b) => (a.entryOrder || 999) - (b.entryOrder || 999));
+  checked.forEach((m, idx) => {
+    m.entryOrder = idx + 1;
+  });
+}
+
+function toggleAttendance(memberId) {
+  const m = getMember(memberId);
+  if (!m) return;
+
+  if (m.attending) {
+    openBottomConfirm({
+      title: '不参加の確認',
+      body: `<strong>${m.name}</strong> を不参加にしますか？`,
+      okText: '不参加にする',
+      okPrimary: false,
+      onConfirm: () => {
+        m.attending = false;
+        m.entryOrder = null;
+        m.restingNext = false;
+        m.priorityReturn = false;
+        resequenceEntryOrders();
+        state.lastFinishedInfo = null;
+        regenerateNextMatch();
+        saveState();
+        renderAll();
+      }
+    });
+    return;
+  }
+
+  m.attending = true;
+  m.finishedToday = false;
+  const maxOrd = state.members.reduce((max, x) => Math.max(max, x.entryOrder || 0), 0);
+  m.entryOrder = maxOrd + 1;
+  resequenceEntryOrders();
+
+  state.lastFinishedInfo = null;
+  regenerateNextMatch();
+
+  saveState();
+  renderAll();
+}
+
+function moveAttendanceOrder(memberId, delta) {
+  const checked = state.members
+    .filter(m => m.attending)
+    .sort((a, b) => a.entryOrder - b.entryOrder);
+  const idx = checked.findIndex(m => m.id === memberId);
+  const targetIdx = idx + delta;
+  if (idx < 0 || targetIdx < 0 || targetIdx >= checked.length) return;
+
+  const tmp = checked[idx].entryOrder;
+  checked[idx].entryOrder = checked[targetIdx].entryOrder;
+  checked[targetIdx].entryOrder = tmp;
+
+  resequenceEntryOrders();
+
+  if (state.matchNumber === 0) {
+    regenerateNextMatch();
+  }
+
+  saveState();
+  renderAll();
+}
+
+function confirmClearAllAttendance() {
+  openBottomConfirm({
+    title: '出欠の全員解除・初期クリア',
+    body: '全員の当日参加・出場番号を解除し、同時に試合進行・対戦履歴・出場回数もすべて初期クリア（リセット）しますか？',
+    okText: '全員解除＆リセット',
+    okPrimary: false,
+    onConfirm: () => {
+      performFullReset(true, false);
+    }
+  });
+}
+
+// ==================== 出場回数・管理者パスワード認証 ====================
+
+function handleAdminButtonClick() {
+  if (adminUnlocked) {
+    adminUnlocked = false;
+    renderAttendanceTab();
+    return;
+  }
+
+  const currentPin = state.adminPin || '0000';
+  const html = `
+    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="admin-pin-input" class="pin-input" placeholder="" autocomplete="off">
+    <div id="admin-pin-err" style="color:#dc2626;font-size:12px;font-weight:800;min-height:16px;"></div>
+  `;
+
+  openBottomConfirm({
+    title: '管理者認証（4桁数字）',
+    body: '4桁の暗証番号を入力してください：',
+    customHtml: html,
+    okText: '解除する',
+    okPrimary: true,
+    alignMode: 'top',
+    onConfirm: () => {}
+  });
+
+  setTimeout(() => {
+    const inp = document.getElementById('admin-pin-input');
+    if (inp) inp.focus();
+  }, 60);
+
+  const okBtn = document.getElementById('modal-ok-btn');
+  okBtn.onclick = () => {
+    const val = (document.getElementById('admin-pin-input').value || '').trim();
+    if (val === currentPin) {
+      closeModal();
+      adminUnlocked = true;
+      renderAttendanceTab();
+    } else {
+      document.getElementById('admin-pin-err').textContent = '暗証番号が違います';
+    }
+  };
+}
+
+function promptChangeAdminPin() {
+  const html = `
+    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="new-pin-input" class="pin-input" placeholder="">
+    <div id="new-pin-err" style="color:#dc2626;font-size:12px;font-weight:800;min-height:16px;"></div>
+  `;
+
+  openBottomConfirm({
+    title: '管理者暗証番号の変更',
+    body: '新しく設定する4桁の数字を入力してください：',
+    customHtml: html,
+    okText: '変更を保存',
+    okPrimary: true,
+    alignMode: 'top',
+    onConfirm: () => {}
+  });
+
+  setTimeout(() => {
+    const inp = document.getElementById('new-pin-input');
+    if (inp) inp.focus();
+  }, 60);
+
+  const okBtn = document.getElementById('modal-ok-btn');
+  okBtn.onclick = () => {
+    const val = (document.getElementById('new-pin-input').value || '').trim();
+    if (/^\d{4}$/.test(val)) {
+      state.adminPin = val;
+      saveState();
+      closeModal();
+    } else {
+      document.getElementById('new-pin-err').textContent = '4桁の半角数字を入力してください';
+    }
+  };
+}
+
+function updateMemberAdminField(memberId, field, value) {
+  const m = getMember(memberId);
+  if (!m) return;
+  if (field === 'gender') {
+    m.gender = value === 'F' ? 'F' : 'M';
+  } else if (field === 'level') {
+    m.level = value === '2' ? 2 : 1;
+  } else if (field === 'played') {
+    m.played = Math.max(0, parseInt(value, 10) || 0);
+  } else if (field === 'rested') {
+    m.rested = Math.max(0, parseInt(value, 10) || 0);
+  }
+  saveState();
+  renderAll();
+}
+
+function toggleMemberRankExclusion(memberId) {
+  const m = getMember(memberId);
+  if (!m) return;
+  m.excludeFromRank = !m.excludeFromRank;
+  saveState();
+  renderHistoryTab();
+}
+
+// ==================== レンダリング ====================
+
+function switchTab(tab) {
+  activeTab = tab;
+  ['game', 'attendance', 'history', 'personal'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+  });
+  renderAll();
+}
+
+function renderPlayerNameHtml(m) {
+  const fClass = m.gender === 'F' ? 'female' : '';
+  return `<span class="p-name ${fClass}">${m.name}</span><span class="p-stats">出${m.played} 休${m.rested}</span>`;
+}
+
+function renderTimer() {
+  const box = document.getElementById('timer-box');
+  const disp = document.getElementById('timer-display');
+  const toggleBtn = document.getElementById('btn-timer-toggle');
+  const alarmBtn = document.getElementById('btn-alarm-toggle');
+
+  const mins = Math.floor(state.timerSeconds / 60);
+  const secs = state.timerSeconds % 60;
+  disp.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  box.classList.remove('warn-10', 'time-up');
+  if (state.timerSeconds === 0) {
+    box.classList.add('time-up');
+  } else if (state.timerSeconds <= 10 * 60) {
+    box.classList.add('warn-10');
+  }
+
+  toggleBtn.textContent = state.timerRunning ? '停止' : '開始';
+  toggleBtn.classList.toggle('active-on', state.timerRunning);
+
+  alarmBtn.textContent = state.alarmEnabled ? '音ON' : '音OFF';
+  alarmBtn.classList.toggle('active-on', state.alarmEnabled);
+  alarmBtn.classList.toggle('alarm-off', !state.alarmEnabled);
+}
+
+function renderCourtHtml(matchObj, mode, isTransitioning = false) {
+  if (isTransitioning) {
+    return `<div class="court-transitioning">組合せを更新中...</div>`;
+  }
+
+  if (!matchObj || !matchObj.teamA || !matchObj.teamB) {
+    return `<div style="text-align:center;padding:10px;color:#64748b;font-weight:700;font-size:12px;">参加メンバーが4名以上になると組合せが表示されます</div>`;
+  }
+
+  const renderSlot = (id) => {
+    const m = getMember(id);
+    if (!m) return '';
+    let btns = '';
+    if (mode === 'current') {
+      btns = `<button class="btn-mini btn-ret" onclick="promptRetireSub(${m.id})">Ret</button>`;
+    } else {
+      btns = `
+        <button class="btn-mini btn-rest" onclick="promptSlotRest('${mode}', ${m.id})">休</button>
+        <button class="btn-mini btn-end" onclick="promptMemberFinishToday(${m.id})">終</button>
+      `;
+    }
+    return `
+      <div class="player-slot">
+        <div class="player-info">${renderPlayerNameHtml(m)}</div>
+        <div class="slot-btns">${btns}</div>
+      </div>
+    `;
+  };
+
+  return `
+    <div class="court-grid">
+      <div class="team-col">
+        ${matchObj.teamA.map(renderSlot).join('')}
+      </div>
+      <div class="vs-divider">VS</div>
+      <div class="team-col">
+        ${matchObj.teamB.map(renderSlot).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderGameTab() {
+  renderTimer();
+
+  const curTitle = document.getElementById('current-match-title');
+  const curBody = document.getElementById('current-match-body');
+  const curFinishBtn = document.getElementById('btn-current-finish');
+
+  if (state.currentMatch) {
+    curTitle.textContent = `現在試合中（第${state.currentMatch.matchNo}試合）`;
+    curFinishBtn.classList.remove('hidden');
+    curBody.innerHTML = renderCourtHtml(state.currentMatch, 'current', isCurrentCourtTransitioning);
+  } else {
+    curTitle.textContent = '現在試合中（開始前）';
+    curFinishBtn.classList.add('hidden');
+    curBody.innerHTML = `<div style="text-align:center;padding:6px 4px;color:#1e293b;font-weight:700;font-size:12px;">下の「開　始」を押すと第1試合が開始されます</div>`;
+  }
+
+  const nextNo = state.matchNumber + 1;
+  document.getElementById('next-match-title').textContent = `第${nextNo}試合予定`;
+
+  const warnBox = document.getElementById('pairing-warning-box');
+  const headerCycleBox = document.getElementById('header-cycle-notice');
+  const nextNoticeBox = document.getElementById('next-notice-box');
+
+  if (!isNextCourtTransitioning && state.nextMatch && isWomensVsMens(state.nextMatch.teamA, state.nextMatch.teamB)) {
+    warnBox.textContent = '「女ダブ」対「男ダブ」の組合せ';
+    warnBox.classList.remove('hidden');
+  } else {
+    warnBox.classList.add('hidden');
+  }
+
+  if (!isNextCourtTransitioning && state.headerNotice) {
+    headerCycleBox.textContent = state.headerNotice;
+    headerCycleBox.classList.remove('hidden');
+  } else {
+    headerCycleBox.classList.add('hidden');
+  }
+
+  const standbyNotice = getStandbyGenderDoublesNotice();
+  const displayNotice = (!isNextCourtTransitioning && state.cycleNotice) ? state.cycleNotice : standbyNotice;
+  if (displayNotice) {
+    nextNoticeBox.textContent = displayNotice;
+    nextNoticeBox.classList.remove('hidden');
+  } else {
+    nextNoticeBox.classList.add('hidden');
+  }
+
+  document.getElementById('next-match-body').innerHTML = renderCourtHtml(state.nextMatch, 'next', isNextCourtTransitioning);
+
+  const next2No = state.matchNumber + 2;
+  document.getElementById('next-next-match-title').textContent = `次の次（第${next2No}試合）予定`;
+
+  const warnBox2 = document.getElementById('next2-warning-box');
+  const headerNotice2 = document.getElementById('next2-header-notice');
+  const noticeBox2 = document.getElementById('next2-notice-box');
+
+  if (!isNext2CourtTransitioning && state.nextNextMatch && isWomensVsMens(state.nextNextMatch.teamA, state.nextNextMatch.teamB)) {
+    warnBox2.textContent = '「女ダブ」対「男ダブ」の組合せ';
+    warnBox2.classList.remove('hidden');
+  } else {
+    warnBox2.classList.add('hidden');
+  }
+
+  if (!isNext2CourtTransitioning && state.next2HeaderNotice) {
+    headerNotice2.textContent = state.next2HeaderNotice;
+    headerNotice2.classList.remove('hidden');
+  } else {
+    headerNotice2.classList.add('hidden');
+  }
+
+  if (!isNext2CourtTransitioning && state.next2Notice) {
+    noticeBox2.textContent = state.next2Notice;
+    noticeBox2.classList.remove('hidden');
+  } else {
+    noticeBox2.classList.add('hidden');
+  }
+
+  document.getElementById('next-next-match-body').innerHTML = renderCourtHtml(state.nextNextMatch, 'nextNext', isNext2CourtTransitioning);
+
+  const undoBtn = document.getElementById('btn-undo');
+  const redoBtn = document.getElementById('btn-redo');
+  undoBtn.disabled = !state.undoSnapshot;
+  undoBtn.classList.toggle('enabled', !!state.undoSnapshot);
+  redoBtn.disabled = !state.redoSnapshot;
+  redoBtn.classList.toggle('enabled', !!state.redoSnapshot);
+
+  const activeMembers = getActiveMembers();
+  document.getElementById('active-count-badge').textContent = `${activeMembers.length}名参加`;
+
+  const playingIds = state.currentMatch
+    ? [...state.currentMatch.teamA, ...state.currentMatch.teamB]
+    : [];
+
+  const waitingMembers = activeMembers.filter(m => !playingIds.includes(m.id));
+  const maleWaiting = waitingMembers.filter(m => m.gender === 'M');
+  const femaleWaiting = waitingMembers.filter(m => m.gender === 'F');
+
+  const renderStandbyRow = (m) => {
+    const fCls = m.gender === 'F' ? 'female' : '';
+    const restCls = m.restingNext ? 'resting-now' : '';
+    const restTag = m.restingNext ? `<span class="rest-pill">1回休</span>` : '';
+    return `
+      <div class="standby-item ${restCls}" onclick="onStandbyMemberClick(${m.id})">
+        <div style="display:flex;align-items:center;gap:2px;white-space:nowrap;">
+          <span style="font-size:11.5px;color:#475569;">${toCircled(m.entryOrder)}</span>
+          <span class="p-name ${fCls}">${m.name}</span>
+          <span class="p-stats">出${m.played} 休${m.rested}</span>
+        </div>
+        ${restTag}
+      </div>
+    `;
+  };
+
+  document.getElementById('standby-male-list').innerHTML =
+    maleWaiting.length ? maleWaiting.map(renderStandbyRow).join('') : '<div style="font-size:11px;color:#94a3b8;padding:3px;">なし</div>';
+
+  document.getElementById('standby-female-list').innerHTML =
+    femaleWaiting.length ? femaleWaiting.map(renderStandbyRow).join('') : '<div style="font-size:11px;color:#94a3b8;padding:3px;">なし</div>';
+
+  const finishedMembers = state.members.filter(m => m.finishedToday);
+  const finEl = document.getElementById('finished-member-list');
+  if (finishedMembers.length === 0) {
+    finEl.innerHTML = '<span style="font-size:11.5px;color:#94a3b8;">なし</span>';
+  } else {
+    finEl.innerHTML = finishedMembers.map(m => {
+      const fCls = m.gender === 'F' ? 'female' : '';
+      return `
+        <div class="finished-chip" onclick="promptRestoreFinished(${m.id})">
+          <span class="p-name ${fCls}" style="width:auto;">${m.name}</span>
+          <span class="p-stats">出${m.played} 休${m.rested}</span>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderAttendanceTab() {
+  const lockBtn = document.getElementById('btn-admin-lock');
+  const clearAllBtn = document.getElementById('btn-clear-all-att');
+  const adminBar = document.getElementById('admin-unlocked-bar');
+  if (lockBtn) {
+    lockBtn.textContent = adminUnlocked ? '管理者（解除中）' : '管理者';
+    lockBtn.classList.toggle('active-on', adminUnlocked);
+  }
+  if (clearAllBtn) {
+    clearAllBtn.classList.toggle('hidden', adminUnlocked);
+  }
+  if (adminBar) {
+    adminBar.classList.toggle('hidden', !adminUnlocked);
+  }
+
+  const checked = state.members
+    .filter(m => m.attending)
+    .sort((a, b) => (a.entryOrder || 999) - (b.entryOrder || 999));
+  const unchecked = state.members
+    .filter(m => !m.attending)
+    .sort((a, b) => a.id - b.id);
+
+  document.getElementById('att-summary-badge').textContent = `当日参加：${checked.length}名`;
+
+  const sortedAll = [...checked, ...unchecked];
+  const listEl = document.getElementById('attendance-list');
+
+  listEl.innerHTML = sortedAll.map((m, idx) => {
+    const fCls = m.gender === 'F' ? 'female' : '';
+    const numText = m.attending && m.entryOrder ? m.entryOrder : (m.finishedToday ? '終' : '');
+    const isFirst = idx === 0;
+    const isLastChecked = m.attending && idx === checked.length - 1;
+    const isActiveStats = m.attending || m.finishedToday || m.played > 0 || m.rested > 0;
+
+    let statsHtml = '';
+    if (adminUnlocked) {
+      statsHtml = `
+        <span class="admin-inline-controls">
+          <span style="font-size:10.5px;color:#475569;">出</span>
+          <input type="number" class="admin-num" min="0" value="${m.played}" onchange="updateMemberAdminField(${m.id}, 'played', this.value)">
+          <span style="font-size:10.5px;color:#475569;">休</span>
+          <input type="number" class="admin-num" min="0" value="${m.rested}" onchange="updateMemberAdminField(${m.id}, 'rested', this.value)">
+          <select class="admin-select" onchange="updateMemberAdminField(${m.id}, 'gender', this.value)">
+            <option value="M" ${m.gender === 'M' ? 'selected' : ''}>男</option>
+            <option value="F" ${m.gender === 'F' ? 'selected' : ''}>女</option>
+          </select>
+          <select class="admin-select" onchange="updateMemberAdminField(${m.id}, 'level', this.value)">
+            <option value="1" ${m.level === 1 ? 'selected' : ''}>Lv1</option>
+            <option value="2" ${m.level === 2 ? 'selected' : ''}>Lv2</option>
+          </select>
+        </span>
+      `;
+    } else if (isActiveStats) {
+      statsHtml = `<span class="att-stats-text">出場:<strong>${m.played}</strong>　休み:${m.rested}</span>`;
+    } else {
+      statsHtml = `<span class="att-stats-text unattended">出場:=　休み:=</span>`;
+    }
+
+    return `
+      <div class="att-row ${m.attending ? 'checked' : ''}">
+        <div class="att-left">
+          <button type="button" class="entry-num-btn" onclick="toggleAttendance(${m.id})">${numText}</button>
+          <div class="att-name-block">
+            <span class="p-name ${fCls}" style="font-size:13px;">${m.name}</span>
+            ${statsHtml}
+          </div>
+        </div>
+        <div class="order-btns">
+          <button type="button" class="btn-ord" ${!m.attending || isFirst ? 'disabled' : ''} onclick="moveAttendanceOrder(${m.id}, -1)">↑</button>
+          <button type="button" class="btn-ord" ${!m.attending || isLastChecked ? 'disabled' : ''} onclick="moveAttendanceOrder(${m.id}, 1)">↓</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderHistoryTab() {
+  const listEl = document.getElementById('match-record-list');
+  const indivWrap = document.getElementById('individual-record-wrap');
+
+  if (!state.pastMatches || state.pastMatches.length === 0) {
+    listEl.innerHTML = '<div style="text-align:center;padding:10px;color:#94a3b8;font-size:12.5px;">まだ試合記録はありません</div>';
+    indivWrap.innerHTML = '<div style="text-align:center;padding:10px;color:#94a3b8;font-size:12.5px;">試合が開始されると個人記録が表示されます</div>';
+    return;
+  }
+
+  listEl.innerHTML = state.pastMatches.map(pm => {
+    const mA1 = getMember(pm.teamA[0]);
+    const mA2 = getMember(pm.teamA[1]);
+    const mB1 = getMember(pm.teamB[0]);
+    const mB2 = getMember(pm.teamB[1]);
+
+    const fmtFixedName = (m) => {
+      if (!m) return `<span class="rec-player-cell"></span>`;
+      const fCls = m.gender === 'F' ? 'female' : '';
+      return `<span class="rec-player-cell ${fCls}">${m.name}</span>`;
+    };
+
+    const hasScore = pm.scoreA !== null && pm.scoreB !== null;
+
+    let scoreHtml = '<span style="font-size:10.5px;color:#94a3b8;">未入力</span>';
+    if (hasScore) {
+      let clsA = 'num-draw';
+      let clsB = 'num-draw';
+      if (pm.scoreA > pm.scoreB) {
+        clsA = 'num-win';
+        clsB = 'num-loss';
+      } else if (pm.scoreA < pm.scoreB) {
+        clsA = 'num-loss';
+        clsB = 'num-win';
+      }
+      scoreHtml = `<span class="${clsA}">${pm.scoreA}</span><span style="color:#475569;margin:0 2px;">―</span><span class="${clsB}">${pm.scoreB}</span>`;
+    }
+
+    return `
+      <div class="match-rec-row" onclick="promptScoreForMatch(${pm.matchNo}, false)">
+        <span class="rec-no">${toCircled(pm.matchNo)}</span>
+        <span class="rec-team-grid">${fmtFixedName(mA1)}${fmtFixedName(mA2)}</span>
+        <span class="rec-score-box">${scoreHtml}</span>
+        <span class="rec-team-grid">${fmtFixedName(mB1)}${fmtFixedName(mB2)}</span>
+      </div>
+    `;
+  }).join('');
+
+  const activeOrPlayed = state.members
+    .filter(m => m.attending || m.finishedToday || m.played > 0 || m.rested > 0)
+    .sort((a, b) => {
+      if (a.attending !== b.attending) return a.attending ? -1 : 1;
+      if (a.attending && b.attending) return (a.entryOrder || 99) - (b.entryOrder || 99);
+      return a.id - b.id;
+    });
+
+  let maxIndivMatches = 0;
+
+  const memberStats = activeOrPlayed.map(m => {
+    const scoredResults = [];
+    const rawCells = [];
+
+    state.pastMatches.forEach(pm => {
+      const inA = pm.teamA.includes(m.id);
+      const inB = pm.teamB.includes(m.id);
+      if (!inA && !inB) return;
+
+      if (pm.scoreA === null || pm.scoreB === null) {
+        rawCells.push({ scored: false, html: `<td style="color:#64748b;">未</td>` });
+      } else {
+        const mySc = inA ? pm.scoreA : pm.scoreB;
+        const oppSc = inA ? pm.scoreB : pm.scoreA;
+        const isWin = mySc > oppSc;
+        scoredResults.push({ mySc, oppSc, isWin });
+
+        if (isWin) {
+          rawCells.push({ scored: true, cls: 'sc-win', text: `${mySc}-${oppSc}` });
+        } else if (mySc < oppSc) {
+          rawCells.push({ scored: true, cls: 'sc-loss', text: `${mySc}-${oppSc}` });
+        } else {
+          rawCells.push({ scored: true, cls: '', text: `${mySc}-${oppSc}` });
+        }
+      }
+    });
+
+    if (rawCells.length > maxIndivMatches) {
+      maxIndivMatches = rawCells.length;
+    }
+
+    return {
+      member: m,
+      scoredResults,
+      rawCells
+    };
+  });
+
+  const rankTargetStats = memberStats.filter(
+    st => !st.member.finishedToday && !st.member.excludeFromRank && st.member.attending && st.scoredResults.length > 0
+  );
+  const minMatchesBaseline = rankTargetStats.length > 0
+    ? Math.min(...rankTargetStats.map(st => st.scoredResults.length))
+    : 0;
+
+  memberStats.forEach(st => {
+    const isEligible = (!st.member.finishedToday && !st.member.excludeFromRank && st.member.attending && st.scoredResults.length >= minMatchesBaseline && minMatchesBaseline > 0);
+    const sliceCount = (isEligible && minMatchesBaseline > 0)
+      ? Math.min(minMatchesBaseline, st.scoredResults.length)
+      : st.scoredResults.length;
+
+    const baseSlice = st.scoredResults.slice(0, sliceCount);
+    st.rankWins = baseSlice.reduce((acc, r) => acc + (r.isWin ? 1 : 0), 0);
+    st.rankLost = baseSlice.reduce((acc, r) => acc + r.oppSc, 0);
+    st.eligibleForRank = isEligible;
+
+    let scoredSeq = 0;
+    st.personalMatchCells = st.rawCells.map(cell => {
+      if (!cell.scored) return cell.html;
+      scoredSeq += 1;
+      const isExcluded = (isEligible && minMatchesBaseline > 0 && scoredSeq > minMatchesBaseline);
+      const exCls = isExcluded ? ' sc-excluded' : '';
+      return `<td class="${cell.cls}${exCls}">${cell.text}</td>`;
+    });
+  });
+
+  const getHeadToHeadCompare = (idA, idB) => {
+    let aWins = 0;
+    let bWins = 0;
+    state.pastMatches.forEach(pm => {
+      if (pm.scoreA === null || pm.scoreB === null || pm.scoreA === pm.scoreB) return;
+      const aInA = pm.teamA.includes(idA);
+      const aInB = pm.teamB.includes(idA);
+      const bInA = pm.teamA.includes(idB);
+      const bInB = pm.teamB.includes(idB);
+
+      if (aInA && bInB) {
+        if (pm.scoreA > pm.scoreB) aWins += 1;
+        else bWins += 1;
+      } else if (aInB && bInA) {
+        if (pm.scoreB > pm.scoreA) aWins += 1;
+        else bWins += 1;
+      }
+    });
+    if (aWins > bWins) return 1;
+    if (bWins > aWins) return -1;
+    return 0;
+  };
+
+  const rankCandidates = memberStats.filter(st => st.eligibleForRank);
+  rankCandidates.sort((a, b) => {
+    if (b.rankWins !== a.rankWins) return b.rankWins - a.rankWins;
+    if (a.rankLost !== b.rankLost) return a.rankLost - b.rankLost;
+    const h2h = getHeadToHeadCompare(a.member.id, b.member.id);
+    if (h2h !== 0) return -h2h;
+    return a.member.id - b.member.id;
+  });
+
+  const rankMap = new Map();
+  rankCandidates.forEach((item, idx) => {
+    if (idx > 0) {
+      const prev = rankCandidates[idx - 1];
+      const sameWinsAndLost = (prev.rankWins === item.rankWins && prev.rankLost === item.rankLost);
+      const h2h = sameWinsAndLost ? getHeadToHeadCompare(prev.member.id, item.member.id) : 1;
+      if (sameWinsAndLost && h2h === 0) {
+        rankMap.set(item.member.id, rankMap.get(prev.member.id));
+      } else {
+        rankMap.set(item.member.id, idx + 1);
+      }
+    } else {
+      rankMap.set(item.member.id, 1);
+    }
+  });
+
+  const colCount = Math.max(1, maxIndivMatches);
+  let thead = '<thead><tr><th class="sticky-col">名　前</th>';
+  for (let i = 1; i <= colCount; i++) {
+    thead += `<th>${toCircled(i)}</th>`;
+  }
+  thead += `<th>勝</th><th>落</th><th>順${minMatchesBaseline > 0 ? `<span style="font-size:9.5px;font-weight:700;">(${minMatchesBaseline}戦)</span>` : ''}</th></tr></thead>`;
+
+  let tbody = '<tbody>';
+  memberStats.forEach(st => {
+    const fCls = st.member.gender === 'F' ? 'female' : '';
+    let rankText = '-';
+    if (st.member.finishedToday) {
+      rankText = '終';
+    } else if (st.member.excludeFromRank) {
+      rankText = '外';
+    } else if (st.eligibleForRank) {
+      rankText = rankMap.get(st.member.id);
+    }
+
+    const paddedCells = [...st.personalMatchCells];
+    while (paddedCells.length < colCount) {
+      paddedCells.push(`<td style="color:#cbd5e1;">-</td>`);
+    }
+
+    const exRankCls = st.member.excludeFromRank ? ' excluded-rank' : '';
+    tbody += `
+      <tr>
+        <td class="sticky-col"><span class="p-name ${fCls}">${st.member.name}</span></td>
+        ${paddedCells.join('')}
+        <td class="summary-col" style="color:#dc2626;">${st.rankWins}</td>
+        <td class="summary-col" style="color:#2563eb;">${st.rankLost}</td>
+        <td class="summary-col rank-cell-btn${exRankCls}" onclick="toggleMemberRankExclusion(${st.member.id})">${rankText}</td>
+      </tr>
+    `;
+  });
+  tbody += '</tbody>';
+
+  indivWrap.innerHTML = `<table class="indiv-table">${thead}${tbody}</table>`;
+}
+
+// ==================== タブ4：個人履歴（未対戦・対戦済一覧） ====================
+
+function renderPersonalHistoryTab() {
+  const summaryEl = document.getElementById('personal-unplayed-summary');
+  const matrixWrap = document.getElementById('personal-matrix-wrap');
+
+  const targetMembers = state.members
+    .filter(m => m.attending || m.finishedToday || m.played > 0)
+    .sort((a, b) => {
+      if (a.attending !== b.attending) return a.attending ? -1 : 1;
+      if (a.attending && b.attending) return (a.entryOrder || 99) - (b.entryOrder || 99);
+      return a.id - b.id;
+    });
+
+  if (targetMembers.length < 2) {
+    summaryEl.innerHTML = '<div style="text-align:center;padding:10px;color:#94a3b8;font-size:12px;">参加メンバーが2名以上になると表示されます</div>';
+    matrixWrap.innerHTML = '';
+    return;
+  }
+
+  const oppCountMap = new Map();
+  targetMembers.forEach(m1 => {
+    const inner = new Map();
+    targetMembers.forEach(m2 => {
+      if (m1.id !== m2.id) inner.set(m2.id, 0);
+    });
+    oppCountMap.set(m1.id, inner);
+  });
+
+  (state.pastMatches || []).forEach(pm => {
+    if (!pm.teamA || !pm.teamB) return;
+    pm.teamA.forEach(idA => {
+      pm.teamB.forEach(idB => {
+        if (oppCountMap.has(idA) && oppCountMap.get(idA).has(idB)) {
+          oppCountMap.get(idA).set(idB, oppCountMap.get(idA).get(idB) + 1);
+        }
+        if (oppCountMap.has(idB) && oppCountMap.get(idB).has(idA)) {
+          oppCountMap.get(idB).set(idA, oppCountMap.get(idB).get(idA) + 1);
+        }
+      });
+    });
+  });
+
+  summaryEl.innerHTML = targetMembers.map(m => {
+    const fCls = m.gender === 'F' ? 'female' : '';
+    const inner = oppCountMap.get(m.id);
+    const unplayed = [];
+    const played = [];
+
+    targetMembers.forEach(other => {
+      if (other.id === m.id) return;
+      const cnt = inner.get(other.id) || 0;
+      const oCls = other.gender === 'F' ? 'female' : '';
+      if (cnt === 0) {
+        unplayed.push(`<span class="chip-unplayed"><span class="p-name ${oCls}" style="width:auto;">${other.name}</span></span>`);
+      } else {
+        played.push(`<span class="chip-played"><span class="p-name ${oCls}" style="width:auto;">${other.name}</span>(${cnt})</span>`);
+      }
+    });
+
+    return `
+      <div class="unplayed-card-item">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
+          <div>
+            <span style="font-size:11px;color:#475569;">${m.entryOrder ? toCircled(m.entryOrder) : ''}</span>
+            <span class="p-name ${fCls}" style="width:auto;font-size:13px;">${m.name}</span>
+          </div>
+          <span style="font-size:11px;font-weight:800;color:#b45309;">未対戦 ${unplayed.length}名 / 対戦済 ${played.length}名</span>
+        </div>
+        <div style="margin-bottom:2px;">
+          <span style="font-size:11px;font-weight:800;color:#b45309;">未対戦：</span>
+          ${unplayed.length > 0 ? unplayed.join('') : '<span style="font-size:11px;color:#15803d;font-weight:800;">全員と対戦済！</span>'}
+        </div>
+        <div>
+          <span style="font-size:11px;font-weight:700;color:#64748b;">対戦済：</span>
+          ${played.length > 0 ? played.join('') : '<span style="font-size:11px;color:#94a3b8;">なし</span>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  let thead = '<thead><tr><th class="sticky-col">名　前</th>';
+  targetMembers.forEach(colM => {
+    const fCls = colM.gender === 'F' ? 'female' : '';
+    thead += `<th><span class="p-name ${fCls}" style="width:auto;font-size:11px;">${colM.name}</span></th>`;
+  });
+  thead += '</tr></thead>';
+
+  let tbody = '<tbody>';
+  targetMembers.forEach(rowM => {
+    const fCls = rowM.gender === 'F' ? 'female' : '';
+    const inner = oppCountMap.get(rowM.id);
+    let cells = '';
+    targetMembers.forEach(colM => {
+      if (rowM.id === colM.id) {
+        cells += `<td class="h2h-self">／</td>`;
+      } else {
+        const cnt = inner.get(colM.id) || 0;
+        if (cnt === 0) {
+          cells += `<td class="h2h-unplayed">未</td>`;
+        } else {
+          cells += `<td class="h2h-played">${cnt}</td>`;
+        }
+      }
+    });
+    tbody += `
+      <tr>
+        <td class="sticky-col"><span class="p-name ${fCls}">${rowM.name}</span></td>
+        ${cells}
+      </tr>
+    `;
+  });
+  tbody += '</tbody>';
+
+  matrixWrap.innerHTML = `<table class="h2h-table">${thead}${tbody}</table>`;
+}
+
+function renderAll() {
+  renderGameTab();
+  renderAttendanceTab();
+  renderHistoryTab();
+  renderPersonalHistoryTab();
+}
+
+// 全画面（Fullscreen API）切替と状態同期
+function toggleAppFullscreen() {
+  const docEl = document.documentElement;
+  const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+  if (!isFull) {
+    if (docEl.requestFullscreen) {
+      docEl.requestFullscreen().catch(() => showFullscreenGuide());
+    } else if (docEl.webkitRequestFullscreen) {
+      docEl.webkitRequestFullscreen();
+    } else {
+      showFullscreenGuide();
+    }
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  }
+}
+
+function updateFullscreenButtonUI() {
+  const btn = document.getElementById('btn-fullscreen-toggle');
+  if (!btn) return;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement) || isStandalone;
+  btn.textContent = isFull ? '通常' : '全画面';
+  btn.classList.toggle('is-full', isFull);
+  if (isStandalone) {
+    btn.classList.add('hidden');
+  }
+}
+
+function showFullscreenGuide() {
+  openBottomConfirm({
+    title: '全画面（ホーム画面追加）の方法',
+    body: `
+      <div style="font-size:12.5px;line-height:1.55;">
+        お使いのブラウザ仕様により自動全画面化が制限されている場合は、以下の手順で完全全画面アプリとして起動できます：<br><br>
+        <strong>■ Android（Chrome）の場合：</strong><br>
+        1. 一度ブラウザのアドレスバー右側「⋮」メニューから<strong>「ホーム画面に追加」</strong>を実行<br>
+        2. すでに古いアイコンがある場合は削除してから再度追加してください<br><br>
+        <strong>■ iPhone（Safari）の場合：</strong><br>
+        1. 画面下の<strong>共有ボタン（□↑）</strong>をタップ<br>
+        2. <strong>「ホーム画面に追加」</strong>をタップ
+      </div>
+    `,
+    hideDefaultActions: true
+  });
+}
+
+document.addEventListener('fullscreenchange', updateFullscreenButtonUI);
+document.addEventListener('webkitfullscreenchange', updateFullscreenButtonUI);
+
+// 初期化
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  renderAll();
+  updateFullscreenButtonUI();
+});
+</script>
+</body>
+</html>
